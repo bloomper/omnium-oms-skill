@@ -79,7 +79,7 @@ If you have separate environments, add the corresponding URIs for each. Omnium r
 
 Each environment should have its own App Registration, or you can add all redirect URIs to a single registration if you prefer a shared setup.
 
-Using the Omnium-managed subdomains above is the simplest option and is recommended for dev and test environments. The trade-off is that Omnium-managed subdomains route through Azure Front Door, so any Front Door disruption requires Omnium to update more DNS records to restore access. Production can use a custom domain instead — contact [Omnium Support](mailto:support@omnium.no) with your identity provider details to set this up.
+Using the Omnium-managed subdomains above is the simplest option and is recommended for dev and test environments. The trade-off is that Omnium-managed subdomains route through Azure Front Door, so any Front Door disruption requires Omnium to update more DNS records to restore access. Production can use a custom domain instead — create a ticket with [Omnium Support](https://help.omnium.no/hc/en-us/requests/new) and include your identity provider details to set this up.
 
 #### Client Secret
 
@@ -123,6 +123,8 @@ See [Automatic User Management with SCIM 2.0](scim.md) for setup instructions.
 ## Auth0
 
 Omnium supports **Single Sign-On (SSO)** with Auth0 through **OpenID Connect (OIDC)**.
+
+[Create a ticket](https://help.omnium.no/hc/en-us/requests/new) with Omnium Support before you plan to use Auth0. Auth0 sign-in requires changes on Omnium's side.
 
 ### Setup
 
@@ -236,3 +238,26 @@ Once enabled globally, control which components require sign-in frequency. By de
 *   Omnium requests a fresh login from the identity provider
 *   Your organization's authentication policies (including MFA requirements) apply during re-authentication
 *   This provides an additional layer of session control on top of any Conditional Access or session lifetime policies configured in your identity provider
+
+* * *
+
+## Require Single Sign-On
+
+When your organization signs in to Omnium through SSO (Entra ID or Auth0), you can require that users sign in only through your identity provider. Users then cannot sign in with an Omnium password (Azure AD B2C), so your organization's authentication policies, including MFA, always apply.
+
+### How It Works
+
+*   The requirement applies to sign-in in the Omnium UI and in the In-Store App
+*   A user who signs in with an Omnium password is refused, and gets a link to your organization's SSO sign-in page
+*   A user with an open invite accepts it by signing in through SSO
+*   Omnium staff can still sign in with an Omnium password
+
+### Configuration
+
+Navigate to **Administration → Settings → Users & access → Security & authentication**:
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| Require single sign-on | Off | Users can sign in only through single sign-on, not with an Omnium password |
+
+Set up SSO for the environment before you turn on this setting. See [Entra ID](authentication-roles.md#entra-id) or [Auth0](authentication-roles.md#auth0).

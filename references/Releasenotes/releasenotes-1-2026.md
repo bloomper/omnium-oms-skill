@@ -14,7 +14,286 @@ Source: https://docs.omnium.no/docs/Releasenotes/releasenotes-1-2026
 | 2026-42 | Dec 7 – Dec 13 | Dec 22, 2026 |
 | 2026-43 | Dec 14 – Jan 3 | Jan 12, 2027 |
 
-## Upcoming Release 2026-39
+## Release 2026-41
+
+## Upcoming Release 2026-41
+
+Release date: Dec 15, 2026
+
+### Main focus areas
+
+This release improves shipment and inventory workflows, particularly around partial deliveries, stocktaking and warehouse receiving. It also expands customer and promotion APIs, enhances shipping and return-label integrations, and introduces new tools for store sales budgets, customer reporting and dashboard configuration.
+
+### Key changes and improvements
+
+#### Order Management & Fulfillment
+
+*   A new Split shipment by received purchase order lines workflow step keeps received lines on the existing shipment and moves unreceived lines to a new shipment with a configurable status. A line is considered received when at least one unit has arrived.
+*   Omnium can now update orders already exported to Ongoing, including quantity changes, new lines, split shipments and cancellations. Enable Update exported orders in the Ongoing settings. This requires the webhook lock and stops updates once the warehouse locks the shipment.
+*   The Get or create customer card workflow step now supports `DisableCreateCustomer`, allowing it to find existing customers in Omnium or Voyado without creating new ones.
+
+#### Inventory & Warehouse Operations
+
+*   Inventory counts can now be divided into multiple counting sessions, allowing employees to count separate areas independently. The count shows total quantities per product and who counted each session, and incorrect sessions can be deleted.
+*   Despatch advice deliveries now display their packages and lines, and the delivery list supports searching by SSCC.
+*   The In-Store App can scan an SSCC label on a pallet or box to open the corresponding delivery and receive it with one tap, or inspect and receive its contents line by line.
+*   A new public API endpoint accepts despatch advice (ASN) data and creates deliveries for the shipment and each package with an SSCC, assigning the purchase order lines accordingly.
+*   The `IncreaseReservedInventory` and `DecreaseReservedInventory` API endpoints now process all request rows in a single pass, significantly improving large batch updates. Duplicate `TransactionReference` values within a request are applied only once.
+
+#### Shipping, Returns & Carrier Integrations
+
+*   nShift Delivery now supports QR code return labels. Customers can show the QR code at a service point instead of printing a label. The code is available through the API, Omnium UI and return emails using `{SHIPMENT_RETURN_QR_CODE}`.
+*   nShift tracking URLs can now use `{trackingNumber}` to generate tracking links for individual return shipments. URLs using `{orderNumber}` no longer require `{languageCode}`.
+*   Return shipments can now include packages with specified weights when created through the API. If no packages are provided, Omnium calculates the return weight from the product colli.
+*   Shipping options can now define a default package per market, including weight, dimensions and goods description. Shipping providers use these values when an order has no package information of its own.
+*   nShift Delivery can receive package volume in cubic metres through the `SendPackageVolume` shipping option property. Package volumes are also visible and editable in the shipment editor.
+*   Ingrid bookings within Norway now include NVIT customs data, which Ingrid forwards to Bring and PostNord.
+
+#### Payments, Promotions & Customer Loyalty
+
+*   Nets Easy payment types now support a Direct capture list for payment methods that are always charged at checkout, such as Swish. These methods are refunded in full when an order is cancelled.
+*   Existing kit promotions can now have their kits changed through `PATCH /api/Promotions` by sending the full `promotionKitBundles` list. The promotion retains its ID and remains active during the update.
+*   Voyado bonus checks can now be applied as discounts rather than payments. When an item is returned, the customer receives the amount paid after the discount.
+
+#### Customer Management & APIs
+
+*   A new `PATCH /api/BusinessCustomers/PatchManyBusinessCustomers` endpoint updates up to 100 business customers in one request, changing only the supplied fields. With `CreateIfNotExists`, the same request can also create missing customers.
+*   Customer reports can now be filtered by customer club tier and age range. Saved filters retain the selected age range so customer segments remain dynamic over time.
+*   The customer and business customer records now support removing errors or marking them as solved with a comment.
+
+#### Products & Pricing
+
+*   Product prices now support times as well as dates for Valid from and Valid until. Dates without a time default to 00:00 for the start and 23:59 for the end, covering the full day.
+*   Product language versions can now inherit parcels, customs code and country of origin. Select them as built-in fields in the product inheritance settings.
+
+#### Store Management & Dashboards
+
+*   Stores can now have daily sales budgets including VAT, configured in a new Budget tab. New Omnium and In-Store App dashboard gadgets compare sales against budgets by day, week and month.
+*   Predefined home page and Quick Access dashboard setups now open in a preview panel beside the editor. Users can preview layouts, apply them and undo changes if needed.
+*   Dashboard widgets for saved order and product searches now show only searches marked as Visible in dashboard.
+
+#### Reporting, Workflows & Administration
+
+*   The workflow step editor's predefined setups now include previews, making it easier to review layouts before applying them.
+*   Allocation rules can now use the product type to direct specific products to selected warehouses.
+*   Tenants with single sign-on can now require users to sign in through their organisation's identity provider. Enable Require single sign-on in the security settings to refuse sign-in with an Omnium password.
+
+| Type | Issue No | Domain | Description |
+| --- | --- | --- | --- |
+| Feature | #DEV-26853 | Product | Language versions of a product can now inherit the parcels, the customs code and the country of origin. Select them as built-in fields in the product inheritance settings. |
+| Feature | #DEV-26683 | Order management | New workflow step 'Split shipment by received purchase order lines'. When the goods of a purchase order arrive in part, the received lines stay on the shipment and the other lines move to a new shipment with a status you choose. A line counts as received when at least one unit has arrived. |
+| Feature | #DEV-26667 | Product | You can now set a time, not only a date, on Valid from and Valid until for product prices. A date with no time starts at 00:00 and ends at 23:59, so the price is valid for the full last day. |
+| Feature | #DEV-26664 | Unifaun Connector | nShift Delivery can now send the package volume to nShift as the parcel volume in cubic metres. Set the property SendPackageVolume to True on the shipping option to turn it on. Edit shipment now shows the volume of each package (dm³), and you can edit it. |
+| Bugfix | #DEV-26655 | Payment integration | NetsEasy payment types have a new Direct capture list. Add payment methods that are always charged at checkout, such as Swish, so Omnium refunds them in full when an order is canceled. |
+| Feature | #DEV-26653 | Core | Tenants with single sign-on can now switch on "Require single sign-on" under Security settings. Users must then sign in through the organisation's identity provider, not with an Omnium password. |
+| Feature | #DEV-26648 | Inventory | The IncreaseReservedInventory and DecreaseReservedInventory API endpoints now handle all rows of a request in one pass, so large batch updates complete much faster. A TransactionReference that appears more than once in the same request is now applied only once. |
+| Feature | #DEV-26638 | Customer | New endpoint PATCH /api/BusinessCustomers/PatchManyBusinessCustomers updates up to 100 business customers in one call and changes only the fields you send. With the option CreateIfNotExists it also creates customers that do not exist, so one integration call can create and update customers without overwriting existing values. |
+| Feature | #DEV-26633 | Ongoing Connector | Omnium can now send changes on orders that are already exported to Ongoing, such as changed quantities, new lines, split shipments and cancellations, until the warehouse locks the shipment. Turn it on with Update exported orders in the Ongoing settings. It requires the webhook lock. |
+| Feature | #DEV-26632 | Inventory | An inventory count can now be counted in several count sessions. Each employee counts a part of the store or warehouse in an own session, and the count shows the sum per product and who counted what. A session that was counted wrong can be deleted. |
+| Feature | #DEV-26621 | Core | Predefined setups for the home page and the Quick Access dashboard now open in a panel beside the editor. Tap a setup to see it on the page before you use it, and undo it if it is not right. Each setup shows a small picture of its layout. |
+| Feature | #DEV-26618 | CustomerClub | You can now filter the customer report on customer club tier and on age range. Use the new tier list and the 'Age from' and 'Age to' fields under Customer filters. Saved filters keep the age range, so a saved segment stays correct over time. |
+| Feature | #DEV-26608 | Shipment | Omnium can now book QR code return labels with nShift: the customer shows the QR code at a service point instead of printing a label, and the QR code is available in the API, in the Omnium UI and in the return e-mail with the new `\{SHIPMENT_RETURN_QR_CODE\}` merge tag. The nShift tracking URL can now use `\{trackingNumber\}`, so a return gets a tracking link for its own shipment. A tracking URL with `\{orderNumber\}` no longer needs `\{languageCode\}`, so shipments of tenants with such a URL now get a tracking link where they had none before. |
+| Feature | #DEV-26603 | Core | Stores can now get a daily sales budget including VAT in a new Budget tab on the store. New dashboard gadgets in Omnium and in the In-Store app show sales against the budget per day, week and month. |
+| Feature | #DEV-26598 | Shipment | The create-return API now accepts packages with weight on the return shipment, and the nShift return label is booked with these packages. When a return has no packages, Omnium calculates the weight from the product colli. |
+| Feature | #DEV-26586 | Ingrid | Ingrid bookings within Norway now include NVIT customs data (Norwegian goods in transit), which Ingrid forwards to Bring and PostNord. |
+| Feature | #DEV-26582 | Sitoo Connector | Returns completed in Omnium can now be sent to Sitoo as refund orders. Sitoo POS then knows the items were returned, so they cannot be returned again in store. |
+| Feature | #DEV-26578 | Shipment | You can now set the default package of a shipping option in the market settings: weight, length, width, height and goods description. The shipping providers use these values when an order has no package information of its own. |
+| Feature | #DEV-26559 | Api | You can now change the kits of an existing kit promotion with PATCH /api/Promotions. Send the full list in promotionKitBundles, and the promotion keeps its id and stays active during the change. |
+| Bugfix | #DEV-26552 | Core | The dashboard widgets for saved order and product searches now show only the searches with 'Visible in dashboard' turned on. To keep a saved search in the dashboard, open it from the bookmark icon in the search bar, turn on 'Visible in dashboard' and save. |
+| Feature | #DEV-26535 | Core | The workflow step 'Get or create customer card' has a new setting, DisableCreateCustomer. When it is on, the step only finds existing customers, in Omnium or in Voyado, and never creates a new customer. |
+| Feature | #DEV-26365 | Inventory | A delivery from a despatch advice shows its packages and all its lines, and the delivery list can be searched by SSCC. |
+| Feature | #DEV-26364 | Inventory | In the In-Store App you can scan the SSCC label on a pallet or a box to open its delivery and receive it with one tap, or check the content line by line. |
+| Feature | #DEV-26361 | Inventory | The public API has a new endpoint that takes a despatch advice (ASN). Omnium creates a delivery for the shipment and one for each package with an SSCC, and puts the purchase order lines on them. |
+| Feature | #DEV-26336 | Voyado Connector | A Voyado bonus check can now be used as a discount on the sale instead of as a payment. On a return, the customer gets back what the item cost after the discount. |
+
+## Release 2026-40
+
+Release date: Dec 8, 2026
+
+### Main focus areas
+
+This release brings major improvements to case management, order workflows, allocation and inventory visibility. It also expands API capabilities, reporting and notification templates, while adding new In-Store App payment and loyalty features. Several updates improve Swedish POS compliance, customer privacy and integration management.
+
+### Key changes and improvements
+
+#### Case Management & Customer Service
+
+*   Case handling now supports forwarding messages by email, including attachments and optionally the earlier conversation. Replies are added to the case as internal notes.
+*   Users can see which colleagues have a case open and who is writing a reply, navigate between cases in a filtered list, and perform bulk actions to change status, manage tags or assign cases.
+*   Reply templates can now be searched in the case note composer when more than ten templates are available.
+*   A new case setting prevents customer email replies from being forwarded to the assigned agent's mailbox.
+*   Errors on private and business customer records can now be removed or marked as solved with a comment, just like errors on orders.
+
+#### Order Management & Workflows
+
+*   The Split unreserved order lines to new shipment workflow step now keeps lines reserved on the same purchase order together. Split shipments retain the original shipment's warehouse and settings, and unreserved lines are split per shipment.
+*   Click & Collect orders opened from the Inventory is reserved dialog now go directly to the Click & Collect order view, where their status can be changed.
+*   Orders now support deleting individual order lines when enabled in Order settings. Deleting a line also removes it from its shipment and releases its reservation, without triggering cancellation notifications, refunds or ERP messages.
+*   The return-line Update inventory switch now determines whether returned items are restocked, even when the return type has Update inventory turned off. The return type only provides the default value; API clients should omit `IsStockUpdated` to use that default.
+*   Order types now have a Flowchart view showing statuses and workflow steps, with direct access to edit individual steps.
+*   Workflow steps can now be enabled or disabled based on store roles. The rules use the roles of the shipment's sending warehouse rather than requiring each warehouse to be selected individually.
+*   The workflow step editor has a wider layout, clearer condition grouping and a count of configured conditions.
+*   A new Orders with errors dashboard gadget highlights orders with unsolved errors and links directly to the affected orders.
+*   Order PATCH endpoints can now clear `FollowUpDate`, `CustomerPickupDeadline`, `StorePickDate` and `RequestedDeliveryDate` by including the field in `forceUpdate` and sending `null`.
+*   The public order search API can filter the shipments returned for each order and supports searching by pickup warehouse codes.
+
+#### Allocation & Fulfillment
+
+*   Allocation rules can now use product type as a condition, allowing different product types to be routed to different warehouses.
+*   The allocation rules list has a grouped view organized around the six allocation steps. It supports filters for market, order type, customer type and run, displays validator warnings, and retains the option to switch back to table view.
+*   Allocation settings at store level now show the same fulfillment rules as the store itself, including online assortment rules that determine which stores can deliver a product.
+*   Allocation rule conditions are now checked for attributes that are unavailable at the rule's stage. The editor warns when a condition would always produce the same result.
+*   Shipping methods unavailable to a store are now displayed with their name, method ID, carrier, delivery type and markets in store and allocation settings.
+
+#### Inventory & Purchasing
+
+*   Inventory counts are now available through the public API. Integrations can create a warehouse count, register counted quantities per SKU and complete the count to apply stock differences.
+*   Single-item inventory updates no longer create inventory transactions when stock, reserved and priority quantities remain unchanged. Manual saves with a reason still create a transaction.
+*   Sitoo stocktakes now have their own `StockTaking` transaction type in Omnium, making physical counts easier to distinguish from other stock changes.
+*   The Low inventory dashboard widget now shows variant colour and size and supports sorting by column.
+*   When no store is selected, the product stock popup now lists stores holding the product, ordered by available stock.
+*   Inventory search can now optionally return the first 2,000 results without creating a scroll ID through the `isScrollDisabled` parameter.
+*   Inventory transaction searches support filtering by store group through `StoreGroupIds`.
+*   Purchase orders can now be tagged when created.
+*   The received-quantity badge on purchase orders turns yellow when the total received matches the order quantity but individual lines have quantity discrepancies. Hover over the badge to see the details.
+
+#### Products, Promotions & Vouchers
+
+*   Product creation can now copy a product directly into the full product form, allowing fields to be changed before saving. This is available to tenants with one content language.
+*   Product model event subscriptions can now be filtered by market, store and store group. Products without market or store restrictions are available in all scopes and match these filters.
+*   Promotion rules support entering multiple values at once for an "is one of" condition, including pasting lists from spreadsheets.
+*   Multibuy promotions can now round each item's price separately instead of rounding the total for the group, preventing fractional minor currency amounts.
+*   The Update voucher status scheduled task now also releases vouchers that are no longer in use, including vouchers left in unchanged carts. The delay is configurable through `ReleaseVoucherFromCartAfterHours`; setting it to 0 keeps vouchers on carts.
+*   The product `Prices/AddMany` endpoint now updates `validFrom` and `validUntil` in additional merge scenarios involving `ignoreDates`, `ignoreValidUntilDate` or `externalId`. Dates not included in the request remain unchanged.
+*   The inventory validator now supports order type names containing spaces in its `OrderTypes` property. Enter exact names separated by commas; matching is case-insensitive.
+
+#### Notifications, Templates & Communication
+
+*   Notification templates can now display expected delivery dates as ISO 8601 week numbers using `LINEITEM_EXPECTED_DELIVERY_WEEK` and `LINEITEM_EXPECTED_DELIVERY_WEEK_YEAR`. The matching `_TO_WEEK` tags support the end of a delivery window.
+*   Shipment notifications can display expected shipment and delivery dates as ISO week numbers, with corresponding week-year merge tags.
+*   Sent notifications on orders now link directly to the template that generated them, accessible from the order comments or event log.
+*   A new `{ORDER_INFO_WITH_IMAGES}` merge field displays the order summary with a product image on each order line. The existing `{ORDER_INFO}` field is unchanged.
+*   Order emails now show the customer's name alongside their email address in the recipient field.
+*   The new `{ORDER_LINE_SKUS_JSON}` merge tag provides order or shipment SKUs as a JSON array for structured email content.
+
+#### APIs, Events & Platform
+
+*   Projects now have query endpoints for paginated results and scrolling through larger result sets. Requests can specify which fields to return.
+*   Event subscriptions now support Tenant settings, allowing webhooks or queue messages when published tenant settings are changed. Saving a draft does not trigger an event.
+*   API token requests can now send the client ID and client secret in the JSON body instead of query parameters. Existing query-string authentication remains supported.
+*   Public API Scroll endpoints now return `404 Not Found` when a scroll ID is expired or does not exist. Integrations should start a new search when receiving this response.
+*   A new `PATCH /api/Stores/PatchMany` endpoint updates multiple stores in one request and reports how many were updated, unchanged, not found or failed.
+*   API users with the SettingsRead role can now retrieve full tenant settings through `GET /api/Settings/TenantSettings`, with secrets masked. Swagger also shows the required role for each endpoint, and a new endpoint reports scheduled task status.
+*   The event log now supports searching across message, ID, user and origin, with filters above each column and access to the full event data as JSON.
+*   Custom views can disable the dialog's Save, Create or Update button while a specific tab is open, useful when a GUI extension handles its own saving.
+*   GUI extensions can now be restricted to selected markets. Their visibility depends on the selected market or, when no market is selected, the user's access to those markets.
+*   The JSON version comparison now distinguishes array items that have moved from items that have changed. It also consistently identifies the older version as Before and the newer version as After.
+
+#### In-Store App, Payments & Loyalty
+
+*   Android devices running the In-Store App can now accept card payments using Softpay tap to pay, without a separate card terminal. Configure Softpay as a payment type in Omnium.
+*   Voyado personal offers are now available in the In-Store App. Cashiers can add an offer to the cart from the customer's profile, and it is redeemed when the sale is completed. Store-only offers are supported.
+*   Payment and order reports can now be filtered by customer club membership, with separate views for members and non-members.
+
+#### Swedish POS & Fiscal Compliance
+
+*   Swedish registers can optionally continue selling when the control system is unable to sign transactions. Each sale is documented with a `kontantnota` in a separate number series, and the outage is recorded for the merchant's report to Skatteverket. This setting is off by default.
+*   Swedish receipt templates must include the seller's name and address, and return templates must include the original order number. Existing templates without these fields use the built-in template.
+*   X and Z reports from Swedish registers now include all fields required by Skatteverket, including the register identifier, goods and services sold, training receipts and other reductions.
+*   Swedish registers no longer allow cashiers to enter arbitrary product names. Configure generic articles with fixed names and open prices, one per VAT rate, in the POS device settings.
+*   Swedish registers can no longer complete a sale without a receipt. When printing fails, the original receipt can be reprinted or emailed as an electronic receipt. SMS receipts are not available.
+
+#### Connectors & Store Management
+
+*   The Sitoo connector can export products and variants without barcodes when a configured product property is set to true. This supports products that share a barcode.
+*   Sitoo POS now supports customers with landline-only phone numbers, storing them in Sitoo's Phone field instead of Mobile.
+*   Connector availability can now be configured by order type directly in the connector editor, alongside markets and market groups.
+*   nShift Delivery supports a print favourite per delivery method through the `nShiftFavorite` shipping option property.
+*   Store ZIP code ranges can now be imported from CSV. Each store receives exactly the ranges listed in the file, and the import preview shows the ranges before and after.
+*   Stores can now have their own business customer number series, separate from the number series used for private customers.
+*   Customer anonymization now also removes customer numbers from related orders and carts. The new External ids removed on anonymization setting can remove configured external IDs, such as membership numbers.
+
+#### Reporting & Analytics
+
+*   Order line reports grouped by hour or weekday, along with the chart over time, now use the browser's time zone. Report periods therefore align with the user's local time.
+*   The obsolete Stats page under Reports has been removed. Its statistics are available in the analytics tab of Order reports.
+
+| Type | Issue No | Domain | Description |
+| --- | --- | --- | --- |
+| Feature | #DEV-26531 | Core | You can now remove an error or mark it as solved, with a comment, on private customers and business customers. This works the same way as on orders. |
+| Feature | #DEV-26502 | Sitoo Connector | The Sitoo connector can export products without a barcode. In the Sitoo settings, enter a product property key in Product Settings > Product Export Settings. Products or variants with that property set to true go to Sitoo without barcode, so products that share a barcode can all exist in Sitoo. |
+| Feature | #DEV-26495 | Payment integration | The In-Store app on Android can take card payments with Softpay tap to pay, so no separate card terminal is needed. Set up Softpay as a payment type in Omnium, and the devices configure themselves. |
+| Bugfix | #DEV-26474 | Order management | The workflow step "Split unreserved order lines to new shipment" now keeps order lines that are reserved on the same purchase order together in one shipment, and a split shipment gets the warehouse and settings of the shipment it was split from. Unreserved order lines are now split per shipment, so lines from different shipments are no longer combined into one new shipment. |
+| Feature | #DEV-26441 | Core | When a customer is anonymized, Omnium now also removes the customer number from the customer's orders and carts. A new setting under Order settings > Privacy, External ids removed on anonymization, removes the external ids you list, such as a member number, at the same time. |
+| Feature | #DEV-26435 | Order management | In the 'Inventory is reserved' dialog on a product, Click & Collect orders now open in the Click & Collect order view, where you can change the order status. |
+| Feature | #DEV-26434 | Inventory | Inventory counts are now available in the public API. Create a count for a warehouse, register counted quantities per SKU, and complete the count to apply the deviations to stock. |
+| Feature | #DEV-26433 | Core | Forward a message from a case by e-mail, with its attachments and optionally the earlier conversation; answers come back to the case as internal notes. |
+| Feature | #DEV-26432 | Core | See which colleagues have a case open and who is writing a reply, in the case view and the case list. |
+| Feature | #DEV-26431 | Core | Move to the next or previous case in the filtered case list from the case view. |
+| Feature | #DEV-26430 | Core | Select several cases in the case list to set their status, add or remove a tag, or assign them in one step. |
+| Feature | #DEV-26429 | Core | The Templates list in the case note composer has a search field when there are more than 10 reply templates. |
+| Feature | #DEV-26422 | Core | You can now choose the order types a connector is enabled or disabled for in the connector editor, on the Availability tab together with markets and market groups. Before, these settings were only available in the JSON view. |
+| Feature | #DEV-26416 | Order management | The order search in the public API has a new option, filterShipmentsResult. With it, each order in the result includes only the shipments that match your shipment filters, which reduces the response size. The request also accepts shipmentPickupWarehouseCodes to find orders with shipments for a pickup warehouse. |
+| Bugfix | #DEV-26415 | Product | Prices/AddMany with pricesMergeMode AddOrUpdate or UpdateOnly now updates validFrom and validUntil on the matched price when ignoreDates or ignoreValidUntilDate is set, or when the price has an externalId. Before, the price kept its old dates. A validFrom or validUntil that is not sent keeps the existing date. |
+| Bugfix | #DEV-26413 | Cart | The `OrderTypes` property on the inventory validator now reads order type names that contain spaces, such as "Online in NAV", so stock is checked for these order types and carts without enough stock are rejected; write each name as the order type is spelled, separated by commas (case does not matter). |
+| Feature | #DEV-26392 | Api | Projects now have query endpoints: POST /api/Projects/Query for paged lists and POST /api/Projects/Query/Scroll to read many projects. You can select which fields to return. |
+| Feature | #DEV-26381 | Core | The scheduled task Update voucher status (formerly Expire Vouchers) now also releases vouchers that are no longer in use, including vouchers left on a cart that has not changed for 24 hours. Set the task property ReleaseVoucherFromCartAfterHours to change the hours, or 0 to keep vouchers on carts. |
+| Bugfix | #DEV-26370 | Order management | The Update inventory switch on a return line now decides if the returned item goes back into stock, also when the return type has Update inventory turned off. The return type only sets the default value of the switch. API clients and integrations that send IsStockUpdated = true on a return line now restock the item for such return types too, so leave IsStockUpdated out of a public API request to use the return type's setting. |
+| Feature | #DEV-26354 | Notifcation | Notifications can now show the expected delivery date of an order line as an ISO 8601 week number. Use the new merge tags `{LINEITEM_EXPECTED_DELIVERY_WEEK}` and `{LINEITEM_EXPECTED_DELIVERY_WEEK_YEAR}`, and the \_TO\_WEEK tags for the end of a delivery window. |
+| Feature | #DEV-26347 | Inventory | A single-item inventory update through PUT api/Inventory/Update or POST api/Inventory no longer creates an inventory transaction when the stock, reserved and priority quantities do not change. A manual inventory save with a reason still creates a transaction. |
+| Feature | #DEV-26339 | Notifcation | Notifications can now show the expected shipment and delivery dates of a shipment as ISO 8601 week numbers. Use the new merge tags `{SHIPMENT_EXPECTED_SHIPMENT_WEEK}` and `{SHIPMENT_EXPECTED_DELIVERY_WEEK}`, and the matching \_WEEK\_YEAR tags for the week-based year. |
+| Feature | #DEV-26320 | Core | Allocation rules can now use the product type, for example to send only certain product types to a given warehouse. |
+| Feature | #DEV-26316 | Notifcation | A sent notification on an order now links to the notification template that sent it. Click the message text in the order comments or in the event log to open the template. |
+| Feature | #DEV-26314 | Product | A new product setting, Create a copy opens the product form, lets tenants with one content language copy a product in the full product form, where the product fields can be changed before saving. |
+| Feature | #DEV-26305 | Notifcation | Message templates have a new merge field, `{ORDER_INFO_WITH_IMAGES\`. It shows the order summary with a product image on each order line. The existing `{ORDER_INFO}` field is unchanged. |
+| Feature | #DEV-26295 | Core | Event subscriptions now support Tenant settings as an object type. Use it to get a webhook or a queue message when someone publishes or changes the tenant settings. A saved draft does not send an event. |
+| Feature | #DEV-26289 | Voyado Connector | Personal offers can now be used in the In-Store App. The cashier taps an offer on the customer to add it to the cart, and the offer is redeemed when the sale is complete. This also covers Voyado offers that are only valid in stores. |
+| Feature | #DEV-26280 | Core | Swedish registers can now keep selling while the control system cannot sign. When the new setting is on, each sale is documented with a kontantnota in its own number series, and the outage is recorded for the merchant's report to Skatteverket. The Kontantnotor tab beside the Z reports lists the kontantnotor and the outages. The setting is off by default, and without it the register stops selling during an outage, as before. |
+| Feature | #DEV-26249 | Core | Swedish receipt templates must now include the seller's name and address, and return templates the original order number. A template without these fields cannot be saved, and existing templates without them print with the built-in template. |
+| Feature | #DEV-26247 | Core | X and Z reports from Swedish registers now show every field Skatteverket requires, including the kassabeteckning, the number of goods and services sold, training receipts and other reductions. |
+| Feature | #DEV-26245 | Cart | Swedish registers no longer accept products with a name typed by the cashier. Set up generic articles with a fixed name and open price, one per VAT rate, in the new POS device setting for generic articles. |
+| Feature | #DEV-26243 | Core | On Swedish registers, the In-Store App no longer completes a sale without a receipt. When the print fails, the cashier prints the original receipt again or sends it by e-mail, marked "Elektroniskt kassakvitto". SMS receipts are not offered on Swedish registers. |
+| Feature | #DEV-26234 | Core | The JSON compare in the version lists no longer shows array items that only changed place as changed. It marks them as moved instead. The compare always shows the older version as Before and the newer version as After, and marks both versions in the list. |
+| Feature | #DEV-26223 | Purchase orders | You can now choose tags when you create a purchase order, together with the name and reference number. |
+| Feature | #DEV-26222 | Order management | You can now filter the Payments report and the Order reports on customer club members. Select Members or Non-members to see the orders and payments of each group. |
+| Feature | #DEV-26218 | Core | The workflow step editor is wider and easier to read. The conditions show as a grid with Enabled for and Disabled for side by side, grouped by market, store, sender warehouse and shipment, and the Conditions tab shows how many conditions are set. |
+| Feature | #DEV-26214 | Order management | Workflow steps can now be enabled or disabled for store roles. The filter looks at the roles of the warehouse that sends the shipment, so you no longer need to select each warehouse on the step. |
+| Feature | #DEV-26203 | Api | You can now send the client ID and client secret as JSON in the body of the token request, so the secret does not appear in URLs and logs. The query string parameters still work for existing integrations. |
+| Feature | #DEV-26183 | Sitoo Connector | Stocktakings done in Sitoo now show in Omnium with their own inventory transaction type, StockTaking. You can tell a real count from other stock changes in the inventory history and in the API. |
+| Feature | #DEV-26182 | Core | Cases now have the setting Don't forward customer replies to the agent. When it is on, a customer's e-mail reply is only added to the case, and the agent no longer gets a copy in their own mailbox. |
+| Feature | #DEV-26180 | Notifcation | Order emails now show the customer's name together with the email address in the To field |
+| Feature | #DEV-26178 | Core | You can now import zip code ranges for stores under Import > CSV > Zip code ranges. Each store in the file gets exactly the ranges listed for it, and a test shows the ranges before and after. |
+| Feature | #DEV-26177 | Core | Shipping methods a store cannot use are now shown by their display name, with the method id, carrier, delivery type and markets, on the store and in the allocation settings. |
+| Feature | #DEV-26176 | Core | The store level in the allocation settings now shows the same fulfillment rules as the store itself, including the online assortment rules that decide which stores can deliver a product. |
+| Feature | #DEV-26172 | Core | In the purchase order list, the received quantity badge is now yellow when the total received matches the order but one or more lines were received in a different quantity than ordered. Hover over the badge to see why. |
+| Feature | #DEV-26160 | Core | Custom views have a new setting, 'Disable the dialog's save button'. When it is on, the Save, Create or Update button of the dialog is disabled while the view's tab is open, for example when a GUI extension in the view saves its own changes. On the other tabs the button works as before. |
+| Feature | #DEV-26155 | Api | All Scroll endpoints in the public API now return 404 Not Found when the scroll id is expired or does not exist. Before, most of them returned 200 with an empty result. Start a new search when you get 404. |
+| Feature | #DEV-26153 | Order management | New dashboard gadget: Orders with errors. It shows the number of orders with unsolved errors from the last days (3 as standard) in green, yellow or red, with the most frequent errors. Click the number or an error to open the orders in the order list. |
+| Feature | #DEV-26152 | Inventory | The Low inventory dashboard widget now shows the color and size of each variant, and you can sort the list by clicking the column headers. |
+| Feature | #DEV-26151 | Core | GUI extensions can now be limited to one or more markets. An extension with markets shows only when one of its markets is selected in the market selector, or, with no market selected, to users with access to one of its markets. |
+| Feature | #DEV-26149 | Customer | You can now give business customers their own customer number series. Add the number type 'Business customer number' to the number options, and new business customers get their numbers from it. Private customers keep the customer number series. |
+| Feature | #DEV-26145 | Order management | The allocation rules list has a new grouped view. It sorts the rules into the 6 steps of an allocation and shows when each rule applies and what it does. You can filter the rules by market, order type, customer type and run, see validator warnings on the list, and switch back to the table view. |
+| Feature | #DEV-26144 | Unifaun Connector | nShift Delivery: you can now set an nShift print favorite on each delivery method with the shipping option property nShiftFavorite. Omnium sends the favorite to nShift when it books the shipment. |
+| Feature | #DEV-26141 | Notifcation | Notifications have a new merge tag, `{ORDER_LINE_SKUS_JSON}`, that writes the SKUs of the order or shipment as a JSON array. Use it for structured data in an e-mail, for example a Trustpilot invitation script. |
+| Feature | #DEV-26140 | Core | Multibuy promotions with a rounding policy can now round the price of each item instead of the total for the group. Turn on Round per order line on the promotion so items in the cart do not get øre. |
+| Feature | #DEV-26128 | Inventory | The inventory search API (POST /api/Inventory/Search) has a new optional parameter, isScrollDisabled. When it is true, the response contains the first 2000 items and no scroll ID. Use it when your integration does not fetch the remaining items with the Scroll endpoint. |
+| Feature | #DEV-26127 | Inventory | When no store is selected in the header, the stock popup in the product list now lists the stores that have the product in stock, with the most stock first. |
+| Feature | #DEV-26124 | Order management | Order types now have a Flowchart view for all users. Use the toggle at the top of an order type to see its statuses and workflow steps as a diagram, and open a step from the chart to edit it. |
+| Feature | #DEV-26120 | Order management | You can now delete an order line from an order when you turn on Allow deleting order lines under Order settings > Order line. The line is removed from the order and its shipment, and its reservation is released. Unlike a cancellation, a delete sends no notification, refund or message to the ERP. |
+| Feature | #DEV-26117 | Core | The event log has a new search. Search across message, ID, user and origin, filter directly above each column, and open an event to see all its data as JSON. |
+| Feature | #DEV-26099 | Core | The allocation rule editor now warns when a condition uses an attribute that the rule's stage never has, for example a product attribute in a Plan rule. Such a condition always gives the same answer, so the warning shows what to change before you rely on the rule. |
+| Feature | #DEV-26094 | Inventory | You can now filter inventory transactions on store groups in the public API. Add StoreGroupIds to POST /api/Inventory/SearchTransactions to get the transactions from the stores in those groups. |
+| Feature | #DEV-26088 | Api | You can now update many stores in one call with the new PATCH /api/Stores/PatchMany endpoint, for example to give all stores a store role. The response shows how many stores were updated, unchanged, not found or failed. |
+| Feature | #DEV-26078 | Core | In the rules of a promotion, you can now add many values to an 'is one of' rule at once. Type the values separated by commas or semicolons and press Enter, or paste a list, for example a column from Excel. |
+| Feature | #DEV-26064 | Sitoo Connector | Sitoo POS: customers with only a landline number can now be created and updated. The number is saved in the Sitoo Phone field instead of the Mobile field. |
+| Feature | #DEV-26060 | Product | Event subscriptions for the Product model can now be filtered by market, store and store group. Products without markets or stores are available in all of them and match these filters. |
+| Feature | #DEV-26043 | Core | The obsolete Stats page under Reports is removed. Use the order line analytics tab in Order reports to see the same statistics. |
+| Feature | #DEV-26028 | Api | You can now clear the order dates FollowUpDate, CustomerPickupDeadline, StorePickDate and RequestedDeliveryDate with the PATCH endpoints. Add the field name to forceUpdate and send the date as null. |
+| Feature | #DEV-26023 | Core | Order line reports grouped by hour or weekday, and the chart over time, now use the time zone of your browser. The hours and days match the period you select, also when you work in another time zone than your account. |
+| Feature | #DEV-25938 | Channel Engine | Omnium can now connect to ChannelEngine. Marketplace orders arrive in Omnium, and Omnium sends shipments, products, prices, and stock to ChannelEngine. |
+| Feature | #DEV-25787 | Api | API users with the SettingsRead role can now read the full tenant settings through GET /api/Settings/TenantSettings, with all secrets masked. Swagger now shows the role each endpoint requires, and a new endpoint shows the status of the scheduled tasks. |
+
+## Release 2026-39
 
 Release date: Nov 17, 2026
 
@@ -154,7 +433,7 @@ This release strengthens inventory and purchasing workflows, improves order and 
 | Feature | #DEV-25706 | Product | The product page now shows the items of a property under the property, and the product search can filter on a property's key group. |
 | Feature | #DEV-25676 | Tripletex Connector | Tripletex can now post to a separate company per market. Set the EmployeeToken on the Tripletex connector of the market, and orders, products and invoice payments for that market use that company. |
 | Feature | #DEV-25658 | Orders | Inventory now supports priority stock: units a store should sell first, such as a return it took in for a product outside its assortment. Returns can mark these units automatically, allocation can be set up to prefer the store holding them, and they stay sellable for click and collect even outside the store's assortment. |
-| Feature | #DEV-25653 | Order management | A new workflow step, Add properties to shipment, lets you put your own properties on a shipment when the workflow runs. Use {Now} as a value to record the time the step ran, for example when a shipment became ready for pickup. |
+| Feature | #DEV-25653 | Order management | A new workflow step, Add properties to shipment, lets you put your own properties on a shipment when the workflow runs. Use `{Now}` as a value to record the time the step ran, for example when a shipment became ready for pickup. |
 | Feature | #DEV-25650 | Front Systems Connector | Inventory transactions from the Front Systems inventory sync now show the scheduled task as the user and the new transaction type Integration, so stock updates from Front are easy to tell apart from sales and purchase orders. |
 | Feature | #DEV-25637 | Core | Omnium can now issue a paid receipt for each delivered shipment, with the delivered items, the payments and the VAT per rate. Add the workflow step Create receipt for shipment after Capture, and your webshop can show the receipts to customers through the invoice API. |
 | Feature | #DEV-22873 | Purchase orders | Adding boost property to reorder-suggestions. Can be used when performing more advanced analysis outside Omnium to amplify or reduce the generated reorder-suggestions in Omnium. |
@@ -275,7 +554,7 @@ This release expands reporting and analytics, improves product and promotion man
 | Feature | #DEV-25484 | Core | Invoices created in Omnium now show the invoice number, the bank account and a due date from the payment terms of the order or business customer. You can set a separate number series for credit notes, and invoice emails respect disabled notifications. Deleting a number option no longer removes other number options. |
 | Feature | #DEV-25468 | Core | Event subscriptions that use Azure Service Bus can now enable sessions. Omnium then sets a SessionId on each message, so all events about the same order, cart or customer share one session, for example order:110000104602. |
 | Feature | #DEV-25258 | Link Mobility Connector | Two-way SMS with LINK Mobility now supports subnumber ranges. Each order, return and case gets its own number from the range, so a customer's reply lands in the right conversation even when several are open at once. Set the range with the new Last number in range field in the SMS client settings. |
-| Feature | #DEV-25230 | Notification | New merge tag {LINEITEM\_REMAINING\_QUANTITY} shows the quantity still to be delivered per line (ordered minus canceled minus delivered) on order and purchase order templates, such as packing slips. |
+| Feature | #DEV-25230 | Notification | New merge tag `{LINEITEM_REMAINING_QUANTITY}` shows the quantity still to be delivered per line (ordered minus canceled minus delivered) on order and purchase order templates, such as packing slips. |
 
 ## Release 2026-36
 
@@ -351,7 +630,7 @@ This release improves configuration usability, pricing and promotion flexibility
 | Feature | #DEV-25436 | Order management | Order version history and events now show the API user and the endpoint for requests sent with enqueue: true, instead of System. |
 | Feature | #DEV-25434 | Consignor Connector | Consignor (nShift Ship) shipments within Norway now include NVIT customs data (Norwegian goods in transit). Omnium sends the customs code, description, quantity, weight and country of origin for each group of goods. The carrier account must be enabled for NVIT with the carrier. |
 | Feature | #DEV-25431 | Core | Search in the allocation rule dropdowns now matches the names you see, for example effect and attribute names. Allocation rules can now use the order subtotal (Order subtotal) in conditions. |
-| Feature | #DEV-25429 | Api | The public API has a new endpoint, POST api/Projects/{projectId}/ChangeProjectType, that changes the project type of a project. Call it without a project type to update a project with the latest changes to its project type, such as new workflow steps, while the progress of the project is kept. |
+| Feature | #DEV-25429 | Api | The public API has a new endpoint, POST `api/Projects/{projectId}/ChangeProjectType`, that changes the project type of a project. Call it without a project type to update a project with the latest changes to its project type, such as new workflow steps, while the progress of the project is kept. |
 | Feature | #DEV-25405 | Api | The new PATCH /api/Suppliers/PatchMany endpoint updates only the supplier fields you send. You no longer need to send the whole supplier, as you do with PUT /api/Suppliers/UpdateMany. |
 | Feature | #DEV-25299 | Promotions | Promotions can now be limited to products that an active promotion with given tags has already discounted (for example an extra 50 % off items already on sale) with the new "Only on lines already discounted by these promotions" switch under "Only combine with tags", and a price list promotion's "Can be combined" setting now follows its price list's "Allow promotions" setting. |
 | Feature | #DEV-25158 | Sitoo Connector | A new order setting, 'Keep service lines with physical items', keeps isVirtual lines in the same shipment as the goods they belong to. When goods are split to their own shipment, for example to wait for a purchase order, these lines now follow them. The setting also applies to deliveries from Sitoo. |
@@ -422,7 +701,7 @@ This release focuses on improving order and inventory workflows, store opening h
 | Type | Issue No | Domain | Description |
 | --- | --- | --- | --- |
 | Feature | #DEV-25404 | Core | You can now export and import campaigns on the JSON Export and JSON Import pages in Administration. An import keeps the campaign status as given, so you can correct a campaign that the status workflow cannot move. |
-| Feature | #DEV-25380 | Notifcation | Order lines can now have an expected delivery window (a start and an end date, set through the API), which order confirmation emails and the {LINEITEM\_EXPECTED\_DELIVERY\_DATE} template tag show as a date range, such as "01.05.2026 - 04.05.2026", in the market's language. |
+| Feature | #DEV-25380 | Notifcation | Order lines can now have an expected delivery window (a start and an end date, set through the API), which order confirmation emails and the `{LINEITEM_EXPECTED_DELIVERY_DATE}` template tag show as a date range, such as "01.05.2026 - 04.05.2026", in the market's language. |
 | Bugfix | #DEV-25376 | Api | Loose access rights for stores have been tightened for api-users. We have notified owners of api-users that called the store endpoints with insufficient rights. |
 | Feature | #DEV-25370 | Core | The allocation rule list can now be filtered by status, stage, effects, order types and markets. More filters, such as customer types, sales stores, triggers, profiles, tags and validity period, are available under advanced filters. When you filter on a scope value, rules that apply everywhere are included, so the list shows every rule that can affect such an order. |
 | Feature | #DEV-25366 | Core | The Statistics tab on the customer page in the In-Store app has a new look. Coverage, order types, and returns and cancellations now show as clear bars, and all key numbers fit on one screen. |
@@ -536,7 +815,7 @@ This release focuses on improving the in-store experience, promotion management,
 | Feature | #DEV-25071 | Promotions | You can now change many promotions at once from the selected promotions dialog: set or move their dates, update their prices, change their tags or campaign, create a purchase order, copy them to a new period or delete them. The changes run in the background, and the dialog shows which promotions were left unchanged and why. |
 | Bugfix | #DEV-24995 | Api | Public API: all date-time values now include a UTC designator (Z) as required by RFC 3339, so unset or offset-less dates such as 0001-01-01T00:00:00 are returned as 0001-01-01T00:00:00Z. |
 | Feature | #DEV-24398 | Products | Shows variant tags in product expanded view. |
-| Feature | #DEV-24296 | Notification | Conditional blocks in templates ({#IF:Property}...{/#IF:Property}) are now hidden when the property is a yes/no value set to false, so sections tied to a flag only show when the flag is on. |
+| Feature | #DEV-24296 | Notification | Conditional blocks in templates (`{#IF:Property}...{/#IF:Property}`) are now hidden when the property is a yes/no value set to false, so sections tied to a flag only show when the flag is on. |
 
 ## Release 2026-33
 
@@ -828,7 +1107,7 @@ This release focuses on faster campaign and purchase-order workflows, improved i
 | Feature | #DEV-24575 | Shipment | Create split shipment has a new option to collect goods from the original warehouses. When enabled, stock and reservations for lines picked at other stores are moved to the sending warehouse as the shipment is created, so one shipment can be booked and labelled while each store's stock stays correct. It can be turned on by default in Order settings. |
 | Feature | #DEV-24549 | Order management | The status that expired Click & Collect orders receive can now be configured per limit (store pick, customer pickup, transit) under Tenant settings → Click & Collect. Existing tenants keep the current statuses. |
 | Feature | #DEV-24533 | Customer | New error filter on b2c and b2b customers |
-| Feature | #DEV-24531 | Product | Product URLs generated by Omnium can now include the product's language. Add {productLanguage} to the URL provider template to build language-specific URLs, for example /en/products/sku-12345. |
+| Feature | #DEV-24531 | Product | Product URLs generated by Omnium can now include the product's language. Add `{productLanguage}` to the URL provider template to build language-specific URLs, for example /en/products/sku-12345. |
 | Feature | #DEV-24529 | Core | All Omnium UI text is now fully translated in Danish, German, Spanish, Finnish, French, Norwegian, Dutch, Polish and Swedish. Recently added screens — promotion approval, the access control matrix, price list copying and Sitoo related-product mapping — no longer fall back to English. |
 | Bugfix | #DEV-24521 | Payment integration | Nets Easy webhook secrets can now be configured per payment type in tenant settings. Several values can be listed so a secret can be rotated without interrupting payments created with the previous one. |
 | Feature | #DEV-24502 | Product | Products can now be linked to more than one supplier. Under Supplier in the product editor you can add additional suppliers, each with their own supplier SKU, colour and packaging quantity, and they are listed on the product page with a link to each supplier. |
@@ -1140,7 +1419,7 @@ This release focuses on a refreshed user experience, improved pricing and promot
 | Feature | #DEV-23873 | Product | Unselecting a category in the category picker no longer collapses the category tree, so several categories can be removed in a row without expanding your way back down each time. |
 | Feature | #DEV-23871 | Core | External ID links can now be used on customers as well as orders. Configure a link once under Order settings → External ID links, and it will appear next to matching external IDs on both orders and customer cards — for example a direct link to the customer in Voyado. |
 | Feature | #DEV-23860 | Core | Omnium has a refreshed look and feel: a modernized interface with full dark-mode support and improvements across views, pages, and dashboards throughout the application. |
-| Feature | #DEV-23854 | Core | Discount percentage merge tags in print and email templates now include the % sign themselves, and stay empty on lines without a discount. If your templates add a literal % after {LINEITEM\_DISCOUNT\_PERCENTAGE}, remove it to avoid a doubled sign. |
+| Feature | #DEV-23854 | Core | Discount percentage merge tags in print and email templates now include the % sign themselves, and stay empty on lines without a discount. If your templates add a literal % after `{LINEITEM_DISCOUNT_PERCENTAGE}`, remove it to avoid a doubled sign. |
 | Feature | #DEV-23842 | Core | CDN URLs can now be configured per market. Markets without their own CDN URL continue to use the global one, so existing setups are unaffected. |
 | Feature | #DEV-23829 | Product | When editing an order line or viewing a product, Omnium now shows both the reorder price and the average cost of the stock you actually have, each labelled with where the number comes from. In the order line editor the margin against both figures updates live as you adjust the price, so sales staff can see how much discount they can give and still earn on the items in stock. |
 | Feature | #DEV-23817 | Core | Category and brand promotions with amount steps now evaluate the step thresholds against the products covered by the promotion, and the discount is distributed proportionally across those order lines. A new setting lets you evaluate the steps per order line instead, so each qualifying line gets the reached step's discount. |
@@ -1302,7 +1581,7 @@ This release delivers significant enhancements to inventory and purchase order w
 
 | Type | Issue No | Domain | Description |
 | --- | --- | --- | --- |
-| Feature | #DEV-23744 | Product | Product search can now be sorted by custom product properties. In the product query API, use the sort field "properties.{key}" — for example "properties.countryOfOrigin" — with asc or desc; products without the property are listed last. |
+| Feature | #DEV-23744 | Product | Product search can now be sorted by custom product properties. In the product query API, use the sort field `properties.{key}` — for example `properties.countryOfOrigin` — with asc or desc; products without the property are listed last. |
 | Feature | #DEV-23743 | Inventory | Deliveries now have a Quantity tab, matching the purchase order view, where you can adjust quantities and stock locations and split order lines. On a product's Inventory tab, the location list is now expanded by default. |
 | Feature | #DEV-23732 | Product | You can now define a validation pattern (regex) for product IDs directly in Tenant Settings -> Number options. New products created in the UI must then follow your chosen ID format. |
 | Feature | #DEV-23728 | Inventory | You can now see and manage stock locations wherever inventory appears, expand a warehouse row to see its locations, correct a location's quantity in one step, choose which location goods are received to on a purchase order line, and set locations and quantities when creating a product. New location codes can be created on the fly. |
@@ -1424,7 +1703,7 @@ This release focuses on improving accounting accuracy and financial controls, ex
 | Bugfix | #DEV-23096 | Core | Pinned products are now included in addition to the category/brand matches. |
 | Feature | #DEV-23092 | Core | A new accounting setting lets you split the daily web-fulfillment postings per order type per store — e.g. separating online from click-and-collect sales — instead of producing a single combined posting per store. |
 | Feature | #DEV-23086 | Shipment | You can now add a 'Consolidate shipments' step to order workflows. It merges shipments going to the same warehouse (and optionally the same shipping method or delivery address) into a single shipment, so orders split across workflow steps don't end up as unnecessary separate shipments. |
-| Feature | #DEV-23071 | Api | The Promotions API now supports scroll-based bulk extraction. Use POST /api/Promotions/Search/Scroll to retrieve large promotion result sets in batches, then GET /api/Promotions/Scroll/{id} to fetch each subsequent batch until no scrollId is returned. |
+| Feature | #DEV-23071 | Api | The Promotions API now supports scroll-based bulk extraction. Use POST `/api/Promotions/Search/Scroll` to retrieve large promotion result sets in batches, then GET `/api/Promotions/Scroll/{id}` to fetch each subsequent batch until no scrollId is returned. |
 | Feature | #DEV-23069 | Sitoo Connector | Sitoo bookings can now export line discounts as separate discount lines (matching how campaigns appear in Sitoo POS), enabled per market from the Sitoo settings. |
 | Feature | #DEV-23068 | Core | Scheduled tasks now have an improved schedule editor: type a cron expression and instantly see a plain-language description with validation, or use the built-in fields (day of week, time of day, day of month, month) to build the schedule visually. |
 | Feature | #DEV-23038 | Core | You can now find stores in the global store filter by typing the store ID, in addition to the store name. |
@@ -2818,7 +3097,7 @@ This release enhances search and filtering capabilities across orders, products,
 | Type | Issue No | Domain | Description |
 | --- | --- | --- | --- |
 | Feature | #DEV-21062 | Order management | Added a Brand filter to the Online Orders advanced search, allowing users to filter orders by the brand on order line items. |
-| Feature | #DEV-21061 | Front Systems Connector | Added support for automatically exporting product tax rates as tags to Front Systems, enabled via the AddTaxRatesAsTags connector option, which adds one tag per country code in the format {countryCode}\_{taxRate}. |
+| Feature | #DEV-21061 | Front Systems Connector | Added support for automatically exporting product tax rates as tags to Front Systems, enabled via the AddTaxRatesAsTags connector option, which adds one tag per country code in the format `{countryCode}_{taxRate}`. |
 | Feature | #DEV-21045 | Configuration | Improved the Rounding Settings page with a cleaner, more compact layout |
 | Feature | #DEV-21042 | Reports | Added a new "ProductSales" custom report type that lets administrators build configurable product sales reports with selectable columns |
 | Feature | #DEV-21030 | Cost Prices | Added support for filtering by specific store IDs in the cost price search API endpoint. |

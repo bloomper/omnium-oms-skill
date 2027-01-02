@@ -15,6 +15,13 @@ Common conventions and standard error responses (429, 500) are in `api/_INDEX.md
 
 Operation ID: `ProductsPatchProduct`
 
+The patch is applied to the product as it is stored when it is saved. When another request saves the product
+first, the patch is applied again to that version, so the changes of both requests are kept. Only PATCH of one
+product or variant saves with this check: a write without it, such as PUT or PATCH of many products, that saves
+after the patch can still overwrite the changes of the patch.
+
+**Required role:** one of `ApiOwner`, `Admin`, `ProductAdmin`.
+
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
 | `productId` | path | string | Yes | Product ID to patch |
@@ -26,6 +33,7 @@ Operation ID: `ProductsPatchProduct`
 - 200: [`OmniumProductUpdateResult`](../../schemas/OmniumProductUpdateResult.md) — Product updated successfully
 - 400: string — Products are invalid
 - 404: string — Not Found
+- 409: string — The product kept being changed by other requests while the patch was applied. The product was not saved, and the patch can be sent again
 
 ---
 
@@ -34,6 +42,8 @@ Operation ID: `ProductsPatchProduct`
 **Deletes a product from the OMS**
 
 Operation ID: `ProductsDelete`
+
+**Required role:** one of `ApiOwner`, `Admin`, `ProductAdmin`.
 
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
@@ -142,6 +152,8 @@ Sample request for adding a product with three variants, market prices and custo
       ]
     }
 
+**Required role:** one of `ApiOwner`, `Admin`, `ProductAdmin`.
+
 **Request body:** [`OmniumProduct`](../../schemas/OmniumProduct.md) — Product to add
 
 **Responses:**
@@ -156,6 +168,8 @@ Sample request for adding a product with three variants, market prices and custo
 **Put a product to Omnium, CAUTION: overwriting existing product**
 
 Operation ID: `ProductsPutProduct`
+
+**Required role:** one of `ApiOwner`, `Admin`, `ProductAdmin`.
 
 **Request body:** [`OmniumProduct`](../../schemas/OmniumProduct.md) — Product to put
 

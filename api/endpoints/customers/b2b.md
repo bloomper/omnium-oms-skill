@@ -15,6 +15,8 @@ Common conventions and standard error responses (429, 500) are in `api/_INDEX.md
 
 Operation ID: `BusinessCustomersPost`
 
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`.
+
 **Request body:** [`OmniumBusinessCustomer`](../../schemas/OmniumBusinessCustomer.md) — The business customer to add
 
 **Responses:**
@@ -29,6 +31,8 @@ Operation ID: `BusinessCustomersPost`
 **Update business customer**
 
 Operation ID: `BusinessCustomersUpdate`
+
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`.
 
 **Request body:** [`OmniumBusinessCustomer`](../../schemas/OmniumBusinessCustomer.md) — The customer to update
 
@@ -46,6 +50,8 @@ Operation ID: `BusinessCustomersUpdate`
 
 Operation ID: `BusinessCustomersPatchBusinessCustomer`
 
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`.
+
 **Request body:** [`OmniumBusinessCustomerPatch`](../../schemas/OmniumBusinessCustomerPatch.md) — Business customer patch. Only properties with value will be updated.
 
 **Responses:**
@@ -62,6 +68,8 @@ Operation ID: `BusinessCustomersPatchBusinessCustomer`
 
 Operation ID: `BusinessCustomersAddOrUpdateMany`
 
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`.
+
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
 | `enrichContactsFromPrivateCustomers` | query | boolean | No | If true then Omnium will attempt to enrich the contacts with info from existing private customers in Omnium based on the given PrivateCustomerId on the contact. NB! The info sent in the request body will override the enriched values. |
@@ -71,8 +79,25 @@ Operation ID: `BusinessCustomersAddOrUpdateMany`
 
 **Responses:**
 
-- 201: Success
+- 201: Created
 - 400: string — Bad Request
+
+---
+
+## `PATCH /api/BusinessCustomers/PatchManyBusinessCustomers`
+
+**Patch many business customers - update only the properties with a value in each patch. Max size in batch is 100. With Options.CreateIfNotExists a customer that does not exist is created from its patch, so the endpoint can be used to sync customers without overwriting values that are not sent.**
+
+Operation ID: `BusinessCustomersPatchManyBusinessCustomers`
+
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`.
+
+**Request body:** [`OmniumBusinessCustomerPatchManyRequest`](../../schemas/OmniumBusinessCustomerPatchManyRequest.md) — The patches and the options. Each patch must include a CustomerId.
+
+**Responses:**
+
+- 200: [`OmniumCustomerUpdateResult`](../../schemas/OmniumCustomerUpdateResult.md) — Returns a summary of how many customers were updated, created, unchanged and not found.
+- 400: string — Request is null, empty, or exceeds the batch limit
 
 ---
 
@@ -81,6 +106,8 @@ Operation ID: `BusinessCustomersAddOrUpdateMany`
 **Get business customers by searching for phone number of contact person**
 
 Operation ID: `BusinessCustomersGetBusinessCustomerByContactPhone`
+
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`, `CustomerRead`.
 
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
@@ -98,6 +125,8 @@ Operation ID: `BusinessCustomersGetBusinessCustomerByContactPhone`
 **Get business customers by searching for contact person private customer ID**
 
 Operation ID: `BusinessCustomersGetBusinessCustomerByContactPrivateCustomerId`
+
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`, `CustomerRead`.
 
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
@@ -117,6 +146,8 @@ Operation ID: `BusinessCustomersGetBusinessCustomerByContactPrivateCustomerId`
 
 Operation ID: `BusinessCustomersGetBusinessCustomerByContactEmail`
 
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`, `CustomerRead`.
+
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
 | `email` | query | string | Yes | Email of contact person |
@@ -133,6 +164,8 @@ Operation ID: `BusinessCustomersGetBusinessCustomerByContactEmail`
 **Get business customer by ID**
 
 Operation ID: `BusinessCustomersGet`
+
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`, `CustomerRead`.
 
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
@@ -151,6 +184,8 @@ Operation ID: `BusinessCustomersGet`
 
 Operation ID: `BusinessCustomersDeleteBusinessCustomer`
 
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`.
+
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
 | `id` | path | string | Yes | Business customer ID |
@@ -168,6 +203,8 @@ Operation ID: `BusinessCustomersDeleteBusinessCustomer`
 
 Operation ID: `BusinessCustomerFreeTextSearch` · **Deprecated**
 
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`, `CustomerRead`.
+
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
 | `query` | query | string | No | Search query |
@@ -184,6 +221,8 @@ Operation ID: `BusinessCustomerFreeTextSearch` · **Deprecated**
 
 Operation ID: `BusinessCustomersSearch`
 
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`, `CustomerRead`.
+
 **Request body:** [`OmniumCustomerSearchRequest`](../../schemas/OmniumCustomerSearchRequest.md) — Search request
 
 **Responses:**
@@ -198,6 +237,8 @@ Operation ID: `BusinessCustomersSearch`
 **Get all business customers, or get all business customers that has been changed since a given date and time.**
 
 Operation ID: `BusinessCustomersGetAll`
+
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`, `CustomerRead`.
 
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
@@ -218,6 +259,8 @@ Operation ID: `BusinessCustomersGetAll`
 
 Operation ID: `BusinessCustomersGetSalesLimitationsForCustomer`
 
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`, `CustomerRead`.
+
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
 | `id` | path | string | Yes | ID of the customer |
@@ -235,6 +278,8 @@ Operation ID: `BusinessCustomersGetSalesLimitationsForCustomer`
 
 Operation ID: `BusinessCustomersGetSalesLimitations`
 
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`, `CustomerRead`.
+
 **Responses:**
 
 - 200: List<[`OmniumSalesLimitation`](../../schemas/OmniumSalesLimitation.md)> — Success
@@ -249,6 +294,8 @@ Operation ID: `BusinessCustomersScrollSearch`
 
 Scrolling is not intended for real time user requests, but rather for processing large amounts of data. Only use scroll endpoints if you intend to fetch all items returned by the search request.
            Paging (take, page) is disabled for scroll searches.
+
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`, `CustomerRead`.
 
 **Request body:** [`OmniumCustomerSearchRequest`](../../schemas/OmniumCustomerSearchRequest.md)
 
@@ -268,6 +315,8 @@ Operation ID: `BusinessCustomersScroll`
 The scroll Id can be obtained from a standard search request that supports scrolling.
            Scrolling is not intended for real time user requests, but rather for processing large amounts of data.
 
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`, `CustomerRead`.
+
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
 | `id` | path | string | Yes | The scroll id is passed on the request the next batch of data from the original request. |
@@ -275,6 +324,8 @@ The scroll Id can be obtained from a standard search request that supports scrol
 **Responses:**
 
 - 200: [`OmniumBusinessCustomerOmniumSearchResult`](../../schemas/OmniumBusinessCustomerOmniumSearchResult.md) — Success
+- 404: string — Not Found
+- 503: string — Server Error
 
 ---
 
@@ -283,6 +334,8 @@ The scroll Id can be obtained from a standard search request that supports scrol
 **Send email to business customer. Gets logged as note to customer. Consider using Notifications/SendEmail for more general purposes.**
 
 Operation ID: `BusinessCustomersSendEmailToCustomer`
+
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`.
 
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
@@ -304,6 +357,8 @@ Operation ID: `BusinessCustomersSendEmailToCustomer`
 
 Operation ID: `BusinessCustomersDeleteAll`
 
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`.
+
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
 | `safeword` | query | string | No |  |
@@ -321,6 +376,8 @@ Operation ID: `BusinessCustomersDeleteAll`
 **Update customer number on customer and all orders**
 
 Operation ID: `BusinessCustomersUpdateCustomerNumber`
+
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`.
 
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
@@ -341,11 +398,13 @@ Operation ID: `BusinessCustomersUpdateCustomerNumber`
 
 Operation ID: `BusinessCustomersGetNextCustomerNumber`
 
-Requires that CustomerNumberOptions is configured, with auto create enabled.
+Takes the number from BusinessCustomerNumberOptions when it is configured, and from CustomerNumberOptions otherwise. Requires auto create to be enabled on that series.
+
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`, `CustomerRead`.
 
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|
-| `marketId` | query | string | No | Optional: Provide if multiple CustomerNumberOptions configured |
+| `marketId` | query | string | No | Optional: Provide if the number options are configured per market |
 
 **Responses:**
 
@@ -371,9 +430,11 @@ least one of those markets, plus all global consent types (those without any mar
 every consent type regardless of market.
 
 Repeat the parameter to filter on several markets, for example:
-{?marketIds=NO&marketIds=SE}
+`?marketIds=NO&marketIds=SE`
 
-Market ids are matched case-insensitively, so {NO} and {no} return the same consent types.
+Market ids are matched case-insensitively, so `NO` and `no` return the same consent types.
+
+**Required role:** one of `ApiOwner`, `Admin`, `CustomerAdmin`, `CustomerRead`.
 
 | Param | In | Type | Required | Description |
 |-------|----|------|----------|-------------|

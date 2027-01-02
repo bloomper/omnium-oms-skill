@@ -4,7 +4,7 @@ Request model for order/order line returns
 
 **Fields:**
 
-- `returns`: List<[`OmniumLineItemReturn`](OmniumLineItemReturn.md)>, nullable, max length 250 — Returned orderlines
+- `returns`: List<[`OmniumLineItemReturn`](OmniumLineItemReturn.md)>, nullable — Returned orderlines
 - `storeId`: string, nullable — Store id for the return
 - `userId`: string, nullable — User handeling the return
 - `projectTypeId`: string, nullable — If the return has a connection to a project type
@@ -17,9 +17,10 @@ Request model for order/order line returns
 - `chargeShipmentCostAmount`: number (decimal) — Amout for return shipping cost. If ChargeShipmentCost is true and ChargeShipmentCostAmount is 0, the cost will be overriden standard return cost for market.
 - `rmaNumber`: string, nullable — Return rma identifier
 - `handlingTotal`: number (decimal) — Used if there is handling cost/fee
-- `properties`: List<[`OmniumPropertyItem`](OmniumPropertyItem.md)>, nullable, max length 250 — Properties
+- `properties`: List<[`OmniumPropertyItem`](OmniumPropertyItem.md)>, nullable — Properties
 - `status`: string, nullable — Status for the return
 - `returnType`: string, nullable — Type of return
+- `packages`: List<[`OmniumShipmentPackage`](OmniumShipmentPackage.md)>, nullable — Packages of the return shipment. The return shipment booking (workflow step CreateReturnShipmentBooking) books one parcel for each package, with its weight and dimensions. Without packages, the booking uses the colli weight of the returned products when the tenant setting IsReturnLabelWeightFromProductColli is on, and otherwise the default package of the shipping option.
 - `omniumExchangeOrderOptions`: [`OmniumExchangeOrderOptions`](OmniumExchangeOrderOptions.md)
 
 **Used directly by endpoints in:**

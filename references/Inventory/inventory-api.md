@@ -143,6 +143,52 @@ For more details, visit the [Update inventory item documentation](https://api.om
 
 To update multiple inventory items, send a PUT request to the [inventory update many endpoint](https://api.omnium.no/documentation/index.html#/Products%20%7C%20Inventory/InventoryUpdateMany).
 
+#### Update Multiple Inventory Items With a Reason
+
+To store why the stock changed, use the [update many with metadata endpoint](https://api.omnium.no/documentation/index.html#/Products%20%7C%20Inventory/InventoryUpdateManyWithMetadata). It updates inventory in the same way as `UpdateMany`, and saves a reason, a reason code and a transaction type on the inventory transactions that the update creates.
+
+**Endpoint:** `PUT /api/Inventory/UpdateManyWithMetadata`
+
+The request body is an object with the inventory items in `inventoryItems`, not a list as in `UpdateMany`. `isReservedInventoryOverwritten` is also part of the body, not a query parameter.
+
+```
+PUT /api/Inventory/UpdateManyWithMetadata
+{
+  "inventoryItems": [
+    { "sku": "Topeak-43543512", "warehouseCode": "WebShop", "inventory": 17 },
+    { "sku": "Topeak-43543513", "warehouseCode": "WebShop", "inventory": 4 }
+  ],
+  "reasonCode": "Damaged",
+  "reason": "Water damage in storage",
+  "transactionType": "Manual",
+  "isReservedInventoryOverwritten": false
+}
+```
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `inventoryItems` | array | Yes | The inventory items to update. `inventory` is the new total quantity, not the change. |
+| `reasonCode` | string | No | Code for the reason. Omnium stores the code as you send it and does not check it against the [configured reason codes](inventory-config.md#reason-codes). |
+| `reason` | string | No | Free text that describes the reason. |
+| `transactionType` | string | No | Type of the inventory transactions. The default is `Manual`. |
+| `isReservedInventoryOverwritten` | bool | No | Set to `true` to overwrite the reserved inventory with the values in the request. The default is `false`. |
+
+The reason, the reason code and the transaction type apply to all items in the request. Send one request for each reason if the items have different reasons.
+
+`transactionType` must be one of these values. Upper and lower case do not matter:
+
+`PurchaseOrder`, `SalesOrder`, `InventoryCount`, `Manual`, `API`, `AtpCreated`, `LocationTransfer`, `Transfer`, `Cancellation`, `Integration`, `StockTaking`
+
+`UpdateMany` does not take a transaction type. Its transactions get `PurchaseOrder` when the quantity increases and `SalesOrder` when it decreases.
+
+Items that did not change are skipped. They get no inventory transaction, so the reason is not stored for them.
+
+The endpoint returns `200 OK` without a body when the update succeeds, and `400 Bad Request` when `inventoryItems` is missing or empty, or when `transactionType` is not one of the values above. A request with an unknown transaction type updates no items.
+
+To read the values back, search for inventory transactions with `POST /api/Inventory/SearchTransactions`. Each transaction has the fields `reason`, `reasonCode` and `transactionType`. The transactions are written in the background, so they can appear shortly after the response.
+
+When [inventory rules are applied to API inventory updates](virtual-stock-locations.md#applying-rules-to-api-inventory-updates) and the request changes the quantity of a physical inventory item, the transactions for the virtual stock locations get the same reason code and transaction type. Omnium adds its own description in parentheses after your reason, for example `Water damage in storage (API inventory update - VSL reduction)`.
+
 #### Patch Inventory Items
 
 To change single fields without sending the whole item, send a PATCH request with the identifier of the item and only the fields to change to the [patch endpoint](https://api.omnium.no/documentation/index.html#/Products%20%7C%20Inventory/InventoryPatchInventoryItem), or a list of such patches to the [patch many endpoint](https://api.omnium.no/documentation/index.html#/Products%20%7C%20Inventory/InventoryPatchMany). The item is identified by `skuId` and `warehouseCode`, with `virtualWarehouseCode` for a virtual stock location. Fields that are left out stay unchanged, and the property names listed in `fieldsToForceNull` are cleared. The stock quantities `inventory` and `reservedInventory` cannot be patched; use the update or inventory transaction endpoints for those. Patching only updates items that exist and does not create new ones.
@@ -230,6 +276,7 @@ Deviations found by inventory counts in the Omnium UI and the In-Store app are l
     *   Automatically creates inventory items if they don't already exist.
     *   Skips updates for unchanged items to maintain high performance, even with a large amount of inventory items.
     *   Will only create inventory transactions for actual changes, so the transaction list stays clean and relevant.
+    *   Does not recalculate the stock of packages and bundles that contain the updated items, unless [inventory rules are applied to API inventory updates](virtual-stock-locations.md#applying-rules-to-api-inventory-updates) and the request changes a quantity. If you use packages or bundles, enable the [Package Inventory Recalculation](../configuration/scheduled-tasks/inventory/package-inventory-recalculation.md) scheduled task.
 *   Use batch sizes of 1000 for stability and performance.
 
 *   If reservations are **managed externally** (i.e., outside Omnium):
@@ -237,6 +284,8 @@ Deviations found by inventory counts in the Omnium UI and the In-Store app are l
     *   Set `isReservedInventoryOverwritten = true` in your `UpdateMany` request.
     *   This overwrites reservation values on the items.
     *   If left `null` or `false`, existing reservations remain unchanged.
+*   To store a reason or a transaction type with the change, use [`UpdateManyWithMetadata`](inventory-api.md#update-multiple-inventory-items-with-a-reason) instead of `UpdateMany`.
+
 *   **Avoid creating zero-value inventory items**:
 
     *   This reduces the number of inventory items and improves performance.

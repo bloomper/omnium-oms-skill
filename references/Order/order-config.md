@@ -243,7 +243,7 @@ These settings control how order information is displayed in the Omnium user int
 | IsInvoiceOriginal | bool | false | Mark printed invoices as "Original". When enabled, invoices will display an "Original" watermark or label. |
 | HideShipmentLinesOnOrderList | bool | false | Hide shipment line details in the order list view. Useful for cleaner order lists when shipment details are not needed at a glance. |
 | UneditableExternalIDs | bool | false | Make external IDs read-only in the UI. When enabled, users cannot modify external IDs on orders. |
-| IsLockShipmentsOnPickList | bool | false | Lock shipments from editing when they are part of a pick list. Prevents modifications to shipments that are being processed. |
+| IsLockShipmentsOnPickList | bool | false | Lock shipments from editing when they are part of a pick list. Prevents modifications to shipments that are being processed. To lock a single shipment from your integration or a workflow step, see [Shipment Lock](shipment-lock.md). |
 | IsAlternativeNameHiddenOnReceipts | bool | false | Hide alternative product names on receipts and printed documents. |
 | IsTagsHiddenOnReceipts | bool | false | Hide order tags on receipts and printed documents. |
 
@@ -482,9 +482,10 @@ These settings control behavior specific to individual order lines.
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | DefaultProperties | List<PropertyItem> | \[\] | Default properties automatically added to new order lines. Useful for tracking additional data on each line item. |
-| SplitMultibuyPromotionOrderLines | bool | false | When enabled, order lines with multi-buy promotions are split into separate lines. For example, a "Buy 2 Get 1 Free" promotion would create 3 separate lines instead of one line with quantity 3. |
+| SplitMultibuyPromotionOrderLines | bool | false | When enabled, order lines with multi-buy promotions are split into separate lines. For example, a "Buy 2 Get 1 Free" promotion would create 3 separate lines instead of one line with quantity 3. Required to [round multi-buy prices per order line](../Prices/Promotions/multibuyApiReference.md#9-rounding). |
 | EnrichDefaultPropertiesFromProduct | bool | false | When enabled, default properties are enriched from the product data. |
 | PropertiesToEnrichOrderLineFromProduct | List<string> | \[\] | List of property names to copy from the product to the order line. Useful for capturing product attributes at the time of order. |
+| PropertiesToEnrichOrderLineFromCategory | List<string> | \[\] | List of property names to copy from the product categories to the order line, for example `pickupDepartment`. The categories of the variant are read before the categories of the product, and the main category first. A category without the property uses the value of its parent category, when the parent is also on the product. A line that already has a value keeps it, so a change on a category does not update lines that have the property. Shown in the UI as **Enrich order line from product category**. |
 | PropertiesToExcludeFromConfigurableProduct | List<string> | \[\] | Properties to exclude when creating a configurable product from an existing product. These properties are nulled out on the new configurable product. |
 | PropertiesToEnrichOrderLineFromPriceList | List<string> | \[\] | Properties to copy from the price list entry to the order line. Only used for configurable products. |
 | IsCancelCommentRequired | bool | false | When enabled, a comment is required when cancelling order lines. |
@@ -520,6 +521,9 @@ Define the available reasons for cancelling order lines.
       "Brand",
       "SupplierSku",
       "CountryOfOrigin"
+    ],
+    "PropertiesToEnrichOrderLineFromCategory": [
+      "pickupDepartment"
     ],
     "ModifiedReasons": [
       { "Id": "PriceMatch", "TranslationKey": "ModifiedReason_PriceMatch" },

@@ -246,6 +246,29 @@ An export step on the order status **Returned** in the order workflow does not s
 
 A return receipt contains every line of the return, with negative quantities, and its payment has the type `Other`. `ExcludeFromVoyadoReceipts` and `VoyadoExcludedSkuIds` only apply to order receipts, so they do not remove lines from a return receipt. `ExcludeFromVoyadoBonusPoints` applies to both.
 
+### Sending a Receipt Again
+
+A receipt is not sent again by itself. For example, an order that was on the wrong customer keeps its receipt in Omnium after you [merge the customers](../../Customer/customer-management.md#customer-merge-and-deduplication). The receipt goes to the Voyado contact of the customer on the order, so correct the customer first.
+
+A shipment that was already sent has the property `IsExportedToVoyado` set to `true` and is skipped. You can therefore send all orders of a customer again: only the receipts that are missing in Voyado are sent.
+
+**Many orders** - use the [Export orders](../../Order/api-reference.md#export-orders) endpoint with the connector name `VoyadoExporter`:
+
+```
+POST /api/Orders/ExportOrders
+{
+  "connectorName": "VoyadoExporter",
+  "orderIds": ["ORDER-001", "ORDER-002"]
+}
+```
+
+The endpoint does not select a shipment, so it always sends one receipt for the whole order, with the order ID as the receipt ID. It checks only the first shipment to find out if the order was already sent. With receipts per shipment, use it only for orders with one shipment. For an order with several shipments, use the order screen, or a shipment that was already sent is sent again as part of the full order.
+
+**One order** - run the export step from the order screen:
+
+1.  In the order settings, add the `ExportOrder` step with the **Connector** `VoyadoExporter` to [Manual workflow steps](../../Order/order-config.md#manual-workflow-steps).
+2.  Open the order, and select **Run workflow** and then the export step in the action menu. For receipts per shipment, select the shipment first.
+
 * * *
 
 ### Receipt Enrichment
@@ -273,6 +296,7 @@ See section below for details on the xml product feed.
 | `number` | `Product.ProductId` |
 | `name` | `Variant.Name` |
 | `maincategory` | `ProductCategory.Name` |
+| `awardsbonus` | `false` when the parent product has `ExcludeFromVoyadoBonusPoints = true`, otherwise `true` |
 | `brand` | `Brand` |
 | `color` | `Color` |
 | `size` | `Size` |
@@ -366,6 +390,14 @@ The parent row uses the parent's `ProductId` as `sku`, or its `Ean` when `UseEan
 
 * * *
 
+### Bonus Flag (`awardsbonus`)
+
+Every article is sent with `awardsbonus = true`, unless the parent product has the custom property `ExcludeFromVoyadoBonusPoints = true`. Then every variant of the product is sent with `awardsbonus = false`. The product export does not read the property on a variant.
+
+Voyado gives bonus points for an article only when both the product file and the receipt line have the flag set to `true`. A `false` in either place gives no bonus points, so setting the property on the parent product is enough to exclude a product from bonus points.
+
+* * *
+
 ### Custom Fields (`spare1`–`spare10`)
 
 Custom properties are mapped to `spare1` through `spare10` fields based on connector configuration.
@@ -455,11 +487,15 @@ When present on an order line, **Omnium will omit that line** from the exported 
 
 ### 2\. Exclude from Bonus Point Calculation
 
-To exclude products from bonus point rewards:
+To exclude products from bonus point rewards on receipts:
 
 *   **Custom Property**: `ExcludeFromVoyadoBonusPoints = true`
 
-When present, **Voyado will ignore the order line** when calculating bonus points.
+When the property is on the order line, the receipt line gets `awardsBonus = false`. An order line without the property gets `awardsBonus = true`.
+
+Voyado gives no bonus points for a receipt line with `awardsBonus = false`, even when the product file has `awardsbonus = true`. This can be used to exclude a single variant, which the product data export cannot do.
+
+The same property on the parent product also sets the bonus flag in the product data export, see [Bonus Flag](voyado.md#bonus-flag-awardsbonus).
 
 ### 3\. Exclude by SKU List
 
@@ -503,6 +539,10 @@ To ensure custom product properties are copied to order lines:
 *   Under **"Enrich order line from products"**, add the necessary custom properties (`ExcludeFromVoyadoReceipts` and/or `ExcludeFromVoyadoBonusPoints`)
 
 All properties listed here will be copied from products to the corresponding order line items automatically.
+
+Only order lines whose product has the property get it. Omnium reads the property on the variant first, and then on the parent product.
+
+Order lines are enriched when the order is created from an Omnium cart, or by the **Enrich order from products** workflow step. Orders that are sent to Omnium as finished orders through the Order API need this step in their workflow.
 
 * * *
 
@@ -659,7 +699,7 @@ Voyado converts accumulated bonus points into reward vouchers (bonus checks). In
 
 1.  Set **Vouchers** to **Webhook** or **SFTP** on the connector's **Loyalty** tab, and complete the setup for that import below.
 2.  Add the payment type **Voucher** in Omnium settings. The only thing that needs to be set in the payment type settings is Vue-template = `voucher-payment`.
-3.  Set up the scheduled task `VoucherExpirationScheduledTask` to enforce the expiration dates on vouchers. It is sufficient for this task to run once a day. Only vouchers with status **Available** are affected by this task, so vouchers that are applied before the expiration date can still be captured after it.
+3.  Set up the scheduled task [Update voucher status](../../configuration/scheduled-tasks/vouchers/voucher-expiration.md) (`VoucherExpirationScheduledTask`) to run every hour. It releases vouchers that a sale no longer holds, such as a voucher on a cart that has not changed for 24 hours, and marks vouchers past their expiry date as expired. A voucher on an order that is not cancelled keeps its status, so a voucher applied before the expiration date can still be captured after it.
 
 ## Import over webhook
 

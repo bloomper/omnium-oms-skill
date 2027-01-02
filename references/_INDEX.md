@@ -7,21 +7,21 @@ Search this file for a keyword or jump to a topic, then read only the pages you 
 ## Topics
 
 - [Carts](#carts) (21 pages)
-- [Configuration](#configuration) (93 pages)
-- [Connectors & Plugins](#connectors--plugins) (76 pages)
+- [Configuration](#configuration) (101 pages)
+- [Connectors & Plugins](#connectors--plugins) (86 pages)
 - [Customers](#customers) (14 pages)
-- [Getting Started, API Conventions & Security](#getting-started-api-conventions--security) (21 pages)
+- [Getting Started, API Conventions & Security](#getting-started-api-conventions--security) (22 pages)
 - [Integrations](#integrations) (12 pages)
-- [Inventory](#inventory) (15 pages)
-- [Orders](#orders) (222 pages)
-- [Prices](#prices) (25 pages)
-- [Products](#products) (60 pages)
+- [Inventory](#inventory) (17 pages)
+- [Orders](#orders) (225 pages)
+- [Prices](#prices) (26 pages)
+- [Products](#products) (62 pages)
 - [Projects](#projects) (13 pages)
-- [Purchase Orders](#purchase-orders) (22 pages)
+- [Purchase Orders](#purchase-orders) (25 pages)
 - [Release notes](#release-notes) (8 pages)
-- [Stores & Markets](#stores--markets) (6 pages)
+- [Stores & Markets](#stores--markets) (7 pages)
 - [Tutorials](#tutorials) (4 pages)
-- [Notifications — Email & SMS](#notifications--email--sms) (12 pages)
+- [Notifications — Email & SMS](#notifications--email--sms) (15 pages)
 
 ## Carts
 
@@ -64,13 +64,21 @@ Platform settings, scheduled tasks, GUI extensions, reports, and other configura
 ### configuration
 
 - [Configuration](configuration.md) — Platform settings, scheduled tasks, GUI extensions, reports, and other configuration options in Omnium.
+- [New Items in Access Rights](configuration/access-rights-new-items.md) — How new menu items, pages and functions from an Omnium release show up in the access rights tree, and how an administrator adds, hides or turns them off.
 - [Custom Reports](configuration/custom-reports.md) — Configure custom data export reports with flexible column mapping, data types, and role-based access control.
 - [Email Client Settings](configuration/email-client-settings.md) — Configure how Omnium sends email, through SendGrid, an SMTP server or Microsoft 365 with the Microsoft Graph API.
 - [Embedded Applications](configuration/embedded-applications.md) — Embed your own web application in the Omnium UI as a page or panel, receive user and object context through postMessage, and authenticate the user in your own application.
 - [Formatting Settings](configuration/formatting-settings.md) — Configure the default time zone, time zones per store, market and market group, culture and phone number prefix.
 - [Generic Concepts](configuration/generic.md) — This page provides an overview of generic concepts in Omnium, such as External IDs,properties and more.
 - [GUI Extensions](configuration/gui-extensions.md) — Extend the Omnium UI with custom iframes, webhook actions, and context-aware panels — without modifying the core platform.
+- [In-Store Assistant (Beta)](configuration/in-store-ai-assistant.md) — The In-Store API endpoints behind the Omnium assistant in the In-Store app, the access check, the store context line and the settings flag that shows the tile.
+- [Invoice a Third Party in the In-Store App](configuration/in-store-invoice-recipient.md) — Set up an invoice payment type so a cashier can invoice a part of a sale to another business customer, and read the recipient from the order.
+- [Web Pages in the In-Store App](configuration/in-store-web-pages.md) — Embed your own web page in the Omnium In-Store app as a tile, an inline panel or a menu page, read the sale, product, order or customer it is shown for, and send actions and events back.
+- [Conditional Text in Notifications](configuration/notification-conditional-text.md) — Show or hide parts of an order email or SMS template based on an order property or on the order lines in the shipment.
+- [Notification Templates](configuration/notification-templates.md) — How to write email and SMS templates for notifications - template kinds, merge tags, repeaters, conditional blocks, JSON for structured data, and the preview.
+- [Notification Templates for Orders with Several Shipments](configuration/notification-templates-several-shipments.md) — How tags, repeaters and conditional blocks behave in an email template when the order has more than one shipment, with examples.
 - [Number Options](configuration/numberoptions.md) — Configuration of number options for assigning IDs to entities.
+- [Order Gadget Filters](configuration/order-gadget-filters.md) — Filter the order gadgets on the dashboard by order type, shipping method, period and order tags.
 - [Property Options](configuration/property-options.md) — Centrally managed dropdown value lists that can be reused across custom property dropdowns on products, projects, customers, stores, orders, and carts.
 - [Rounding Settings](configuration/rounding-settings.md) — Configure price rounding policies with range-based rules and multiple rounding methods.
 - [Scheduled Tasks](configuration/scheduled-tasks.md) — Configure and manage background jobs in Omnium
@@ -93,7 +101,7 @@ Platform settings, scheduled tasks, GUI extensions, reports, and other configura
 - [Rating Scheduled Tasks](configuration/scheduled-tasks/ratings.md) — Background jobs for product rating notifications and verification
 - [Store Scheduled Tasks](configuration/scheduled-tasks/stores.md) — Background jobs for store data maintenance and cleanup
 - [Subscription Scheduled Tasks](configuration/scheduled-tasks/subscriptions.md) — Background jobs for subscription order processing and management
-- [Voucher Scheduled Tasks](configuration/scheduled-tasks/vouchers.md) — Background jobs for voucher lifecycle management, expiration, and reactivation
+- [Voucher Scheduled Tasks](configuration/scheduled-tasks/vouchers.md) — Background job that keeps the status of the vouchers up to date
 
 ### configuration/scheduled-tasks/accounting
 
@@ -137,6 +145,7 @@ Platform settings, scheduled tasks, GUI extensions, reports, and other configura
 - [Add Cost and Currency to Inventory](configuration/scheduled-tasks/inventory/add-cost-currency-to-inventory.md) — Propagate cost and currency from products to inventory items
 - [Inventory Value](configuration/scheduled-tasks/inventory/inventory-value.md) — Create daily snapshots of inventory valuation by warehouse and currency
 - [Overallocated Inventory](configuration/scheduled-tasks/inventory/overallocated-inventory.md) — Detect and correct overallocated virtual stock to prevent overselling
+- [Package Inventory Recalculation](configuration/scheduled-tasks/inventory/package-inventory-recalculation.md) — Recalculate the calculated inventory of packages and bundles whose component stock changed through bulk inventory updates
 - [Product Cost in Default Currency](configuration/scheduled-tasks/inventory/product-cost-default-currency.md) — Calculate and update product cost in the default currency
 - [Product Unallocated Inventory](configuration/scheduled-tasks/inventory/product-unallocated-inventory.md) — Sync unallocated inventory data to product records
 - [Resolve Over-Reserved Inventory](configuration/scheduled-tasks/inventory/resolve-over-reserved-inventory.md) — Automatically detect and remove inventory reservations that exceed available stock using FIFO order priority
@@ -202,8 +211,7 @@ Platform settings, scheduled tasks, GUI extensions, reports, and other configura
 
 ### configuration/scheduled-tasks/vouchers
 
-- [Voucher Expiration](configuration/scheduled-tasks/vouchers/voucher-expiration.md) — Automatically mark available vouchers as expired when past their expiry date
-- [Voucher Reactivation](configuration/scheduled-tasks/vouchers/voucher-reactivation.md) — Automatically reactivate applied vouchers that are no longer on active carts or orders
+- [Update Voucher Status](configuration/scheduled-tasks/vouchers/voucher-expiration.md) — Release vouchers that a sale no longer holds, and mark available vouchers as expired when their expiry date has passed
 
 ## Connectors & Plugins
 
@@ -236,6 +244,20 @@ Pre-built integrations maintained by the Omnium team — payment providers, ship
 - [AwardIt](plugins/GiftCards/AwardIt.md) — This page describes the technical configuration required to enable AwardIt in Omnium, as well as API usage for buying and paying with gift cards.
 - [Dintero](plugins/GiftCards/Dintero.md) — Technical configuration for issuing Dintero gift cards from Omnium orders, delivering the code and PIN by email, and redeeming the card in Dintero Checkout.
 
+### plugins/Marketplace
+
+- [Channel Engine](plugins/Marketplace/ChannelEngine.md) — Connect Omnium to Channel Engine to import marketplace orders and export shipments, cancelations, returns, products, prices and stock.
+
+### plugins/Marketplace/ChannelEngine
+
+- [Getting started with Channel Engine](plugins/Marketplace/ChannelEngine/getting-started.md) — Import marketplace-fulfilled orders from Channel Engine into Omnium for bookkeeping and reports.
+- [Order import](plugins/Marketplace/ChannelEngine/order-import.md) — Import marketplace orders from Channel Engine into Omnium, in two passes, orders Omnium fulfils and marketplace-fulfilled orders.
+- [Price export](plugins/Marketplace/ChannelEngine/prices.md) — Export prices from Omnium to Channel Engine.
+- [Product export](plugins/Marketplace/ChannelEngine/products.md) — Export products from Omnium to Channel Engine.
+- [Returns](plugins/Marketplace/ChannelEngine/returns.md) — Create returns from the marketplace in Omnium and report returns to Channel Engine.
+- [Shipments and cancelations](plugins/Marketplace/ChannelEngine/shipments-and-cancelations.md) — Post shipments and cancelations to Channel Engine, and apply cancel requests and enforced cancelations.
+- [Stock export](plugins/Marketplace/ChannelEngine/stock.md) — Export stock from Omnium to Channel Engine.
+
 ### plugins/Other
 
 - [Google Feeds Integration](plugins/Other/GoogleFeeds.md) — Guide for setting up Google product feeds integration.
@@ -254,6 +276,7 @@ Pre-built integrations maintained by the Omnium team — payment providers, ship
 - [Avarda](plugins/Payments/avarda.md) — Configure Avarda payment provider with Omnium for flexible payment options.
 - [Bonus Points](plugins/Payments/bonusPoints.md) — Configure Bonus Points loyalty payment with Omnium for customer club point redemption.
 - [Dintero](plugins/Payments/dintero.md) — Learn all you need to know about our Dintero plugin
+- [Dintero Discounts (Deal Engine)](plugins/Payments/dintero-discounts.md) — Get the best price for a cart from Dintero Discounts (Deal Engine) and send the final sale and return receipts to Deal Engine
 - [Generic Payment](plugins/Payments/genericPayment.md) — Configure Generic Payment provider for custom webhook-based payment integrations.
 - [Kustom Checkout](plugins/Payments/klarnav3.md) — Configure Kustom Checkout (formerly Klarna Checkout v3) with Omnium to process payments.
 - [Netaxept](plugins/Payments/netaxept.md) — Configure Netaxept (Nets) payment provider with Omnium for card payments in the Nordics.
@@ -309,6 +332,7 @@ Pre-built integrations maintained by the Omnium team — payment providers, ship
 
 - [Bring](plugins/Shipments/bring.md) — Integration with Bring for shipment booking in Omnium.
 - [GLS](plugins/Shipments/gls.md) — Integration with GLS for shipment booking in Omnium.
+- [IMI GO](plugins/Shipments/imigo.md) — Integration with IMI GO for in-store shipment booking and PDF labels in Omnium.
 - [Ingrid Integration](plugins/Shipments/ingrid-plugin.md)
 - [Logistra](plugins/Shipments/logistra.md) — Integration with Logistra (Cargonizer) for shipment booking in Omnium.
 - [nShift Checkout v2](plugins/Shipments/nshiftCheckout.md) — Integration with nShift Checkout v2 for delivery options and partial shipment tracking in Omnium.
@@ -351,7 +375,7 @@ Authentication, API conventions, search, pagination, scroll, error handling, sec
 
 ### access
 
-- [Access Rights](access.md) — Easily export and import data in JSON or Excel format for smooth integration with business systems and streamlined data management.
+- [Access Rights](access.md) — Invite users to Omnium and set their roles, stores and markets.
 
 ### docs
 
@@ -381,10 +405,11 @@ Authentication, API conventions, search, pagination, scroll, error handling, sec
 
 ### Security
 
-- [Security Overview](Security.md) — How Omnium protects your data — authentication, authorization, tenant isolation, and security best practices.
-- [API Security Best Practices](Security/api-security.md) — How to securely manage API credentials, design permissions, handle errors, and prepare for production.
+- [Security Overview](Security.md) — How sign-in, access and tenant isolation work in Omnium.
+- [API Security](Security/api-security.md) — How API users, roles, store and market access, tokens and webhook authentication work in Omnium.
 - [Authentication - UI](Security/authentication-roles.md) — Overview of authentication and authorization options in the Omnium UI and how roles are managed across identity providers.
 - [SCIM 2.0 (beta)](Security/scim.md) — Automatic User Management with SCIM 2.0 (beta). Automatically synchronize users and roles to Omnium from any identity provider.
+- [Secure Your Omnium Environment](Security/secure-your-environment.md) — What an administrator can check and set up in Omnium to control who has access.
 
 ### support
 
@@ -420,9 +445,11 @@ Inventory management in Omnium — stock levels, ATP calculations, inventory val
 ### Inventory
 
 - [Inventory](Inventory.md) — Inventory management in Omnium — stock levels, ATP calculations, inventory valuation, and virtual stock locations.
+- [Count Sessions](Inventory/count-sessions.md) — How several employees count parts of the same inventory count in count sessions, how the counted quantity of a line is built from their counts, and what deleting a session does.
 - [API Reference](Inventory/inventory-api.md)
 - [Inventory ATP](Inventory/inventory-atp.md) — Understanding Available-To-Promise (ATP) calculations and how Omnium determines product availability and delivery dates
 - [Configuration](Inventory/inventory-config.md) — Learn how to configure inventory management settings in Omnium. This guide covers inventory tracking, reservations, ATP providers, inventory valuation, and warehouse allocation.
+- [Inventory Counts API](Inventory/inventory-counts-api.md) — Create, fill in, search and complete inventory counts (stocktaking) of a warehouse through the API, and read the count session counts on each line.
 - [Inventory Value](Inventory/inventory-value.md) — Understanding inventory valuation methods and how Omnium calculates inventory cost values
 - [OmniStock](Inventory/omnistock.md) — Aggregate inventory across multiple warehouses and stores to determine online product availability.
 - [Priority Stock](Inventory/priority-stock.md) — Mark units in a store's inventory as priority stock so allocation sells them first, for example a return the store took in for a product it does not carry.
@@ -460,6 +487,8 @@ Order management in Omnium — lifecycle, workflows, returns, click & collect, a
 - [Order Logging](Order/order-logging.md) — Understanding the logging and audit trail features on orders in Omnium, including event log, order status log, workflow execution results, comments, and errors.
 - [Pick Lists](Order/order-pick-lists.md) — How pick lists group order shipments for warehouse and in-store picking in Omnium, including statuses, deviation handling, and the Pick List API.
 - [Sample Order Types](Order/order-type-samples.md) — Sample order type configurations for click and collect, an online order with home delivery or pickup in store from a warehouse or a store, and endless aisle sales.
+- [Fetch POS Transactions](Order/pos-transactions.md) — Fetch finished POS transactions, such as sales, returns and cash movements, with POST /api/PosTransactions/Search.
+- [Shipment Lock](Order/shipment-lock.md) — Lock a shipment against changes in the Omnium UI from your integration or a workflow step, and unlock it again.
 - [Workflow Steps](Order/workflow-steps.md) — Complete reference for all workflow steps (OrderActions) in Omnium OMS - the building blocks of order processing workflows.
 
 ### Order/Allocation
@@ -641,7 +670,7 @@ Order management in Omnium — lifecycle, workflows, returns, click & collect, a
 - [Enrich Order with Customer Properties](Order/workflow-steps/enrichment/enrich-order-with-customer-properties.md) — Copy custom properties from the customer record to the order.
 - [Enrich Shipment Label](Order/workflow-steps/enrichment/enrich-shipment-label.md) — Set shipping label on shipments from the shipping option configuration.
 - [Generate External ID](Order/workflow-steps/enrichment/generate-external-id.md) — Generate a unique external ID for the order using configured number service.
-- [Generate Secret Key](Order/workflow-steps/enrichment/generate-secret-key.md) — Generate a cryptographically secure random secret key for secure order lookups without authentication.
+- [Generate Secret Key](Order/workflow-steps/enrichment/generate-secret-key.md) — Generate a random secret key that identifies an order, for example in an order tracking link.
 - [Set Canceled Date](Order/workflow-steps/enrichment/set-canceled-date.md) — Set the cancellation timestamp on orders and line items.
 - [Set Completed Date](Order/workflow-steps/enrichment/set-completed-date.md) — Set the completion timestamp on orders and shipments.
 - [Set Current User as Sales Person](Order/workflow-steps/enrichment/set-current-user-as-sales-person.md) — Assign the current user as the sales person for the order.
@@ -719,6 +748,7 @@ Order management in Omnium — lifecycle, workflows, returns, click & collect, a
 
 ### Order/workflow-steps/shipments
 
+- [Add Properties to Shipment](Order/workflow-steps/shipments/add-properties-to-shipment.md) — Add or replace properties on a shipment when the workflow runs, with optional run-time values such as the current time.
 - [Change Shipping Method](Order/workflow-steps/shipments/change-shipping-method.md) — Change the shipping method for shipments to a specified method.
 - [Change Shipping Method for Shipments Without Colli Products](Order/workflow-steps/shipments/change-shipping-method-name-for-shipments-without-colli-products.md) — Change shipping method for shipments that don't contain colli (bulky) products to reduce shipping costs.
 - [Complete Shipment](Order/workflow-steps/shipments/complete-shipment.md) — Finalize shipments and notify shipping providers about completed shipments.
@@ -799,6 +829,7 @@ How prices work in Omnium — price levels, promotions, price lists, prioritizat
 - [Price Filters](Prices/Promotions/priceFilterApiReference.md) — API reference for configuring price filters on promotions to control which products are eligible based on their price type.
 - [Price List Promotions](Prices/Promotions/priceListPromotionApiReference.md) — How price list promotions combine the price management capabilities of price lists with the targeting, scheduling, and combination features of promotions.
 - [Product Search](Prices/Promotions/productSearchApiReference.md) — API reference for creating and managing Product Search promotions in Omnium OMS. Target products dynamically using flexible search criteria like tags, price ranges, stock status, and more.
+- [Step Discounts](Prices/Promotions/stepDiscounts.md) — How percentage steps and amount steps work in category and brand promotions, and which price Omnium compares with the step limits when other discounts apply.
 - [Tiered Pricing](Prices/Promotions/tieredPricingApiReference.md) — API reference for creating and managing Tiered Pricing promotions in Omnium OMS.
 
 ## Products
@@ -817,6 +848,7 @@ Product catalog, categories, assets, assortment
 - [Product Categories](Product/product-categories.md) — Complete guide to product categories in Omnium - hierarchical organization, multi-language support, automatic creation, and API usage.
 - [Product Components](Product/product-components.md) — Create packages, bundles, and kits by combining multiple products as components in Omnium.
 - [Product Identifiers](Product/product-identifiers.md) — Deep dive into the product identification system in Omnium - understanding Id, ProductId, SkuId, ParentId, and VariantParentId
+- [Product Lists](Product/product-lists.md) — Named, saved sets of products with a quantity each, filled from searches, orders, purchase orders, deliveries, files or the API.
 - [Recommendations](Product/recommendations.md) — Product recommendations in Omnium — related products, cart-based suggestions, and top sellers, with personalization and filtering.
 - [Sales Restrictions](Product/sales-restrictions.md) — Product fields for controlling embargo dates, fixed-price legislation, and discount blocking in sales channels
 
@@ -893,6 +925,10 @@ Product catalog, categories, assets, assortment
 - [Identifiers in Excel Import](Product/product-identifiers/excel-import.md) — How to correctly set product identifiers when importing products and variants via Excel
 - [ID Property Reference](Product/product-identifiers/id-reference.md) — Complete property reference for product identifier fields - Id, ProductId, SkuId, ParentId, and VariantParentId
 
+### Product/product-lists
+
+- [Product Lists API](Product/product-lists/api-reference.md) — Create product lists, add, change and remove their items, and read them through the public API.
+
 ### Product/recommendations
 
 - [API Reference](Product/recommendations/api-reference.md) — Endpoints, request and response models for the Omnium Recommendations API.
@@ -931,14 +967,17 @@ Manage procurement in Omnium — create purchase orders, track supplier deliveri
 - [Deliveries](PurchaseOrders/Deliveries.md) — Learn about deliveries in Omnium — how they track inbound goods from suppliers and internal transfers, manage goods reception, and connect purchase orders to warehouse inventory.
 - [API Reference](PurchaseOrders/purchase-order-api.md) — Complete guide to the Purchase Order API in Omnium. Learn how to create, manage, and fulfill purchase orders, handle deliveries and goods reception, and integrate with your procurement workflows.
 - [Configuration](PurchaseOrders/purchase-order-config.md) — Learn how to configure purchase order statuses, workflows, reorder settings, deliveries, and automation in Omnium. This guide covers all purchase order configuration options for administrators and developers.
-- [Reservations](PurchaseOrders/purchase-order-reservations.md) — Learn how order lines are reserved against purchase orders, how reservations transfer to warehouse stock during goods reception, and how to manage reservations via the API.
+- [Reservations](PurchaseOrders/purchase-order-reservations.md) — Learn how order lines are reserved against purchase orders, how reservations transfer to warehouse stock during goods reception, how internal transfers reserve stock in the warehouse they are sent from, and how to manage reservations via the API.
 - [Suppliers](PurchaseOrders/Suppliers.md) — Learn about suppliers in Omnium — how they relate to purchase orders, products, lead times, and inventory replenishment.
 - [Validation](PurchaseOrders/validation.md) — How purchase order validation works in Omnium — ensuring orders are valid before they are sent to suppliers.
 
 ### PurchaseOrders/Deliveries
 
+- [API Reference](PurchaseOrders/Deliveries/delivery-api.md) — Reference for the Delivery API in Omnium - read, search, create, update and delete deliveries, perform goods reception, take in despatch advices and receive their units by SSCC.
 - [Configuration](PurchaseOrders/Deliveries/delivery-config.md) — Configure delivery settings in Omnium — delivery numbering, goods reception behavior, shipment status updates, automatic status calculation, and delivery exports.
+- [Despatch Advice (ASN)](PurchaseOrders/Deliveries/despatch-advice.md) — Send a despatch advice (ASN, DESADV) to Omnium so a delivery is built with one unit per pallet and carton that the store receives by scanning the SSCC label.
 - [Goods Reception](PurchaseOrders/Deliveries/goods-reception.md) — How goods reception works in Omnium — receiving delivered goods into warehouse inventory, releasing order reservations, and handling partial deliveries.
+- [Receiving by SSCC](PurchaseOrders/Deliveries/sscc-reception.md) — Read the units of a despatch advice, receive pallets and cartons by SSCC through the API, and get the receiving advice with received, short, oversupplied and rejected quantities for a RECADV.
 
 ### PurchaseOrders/Suppliers
 
@@ -991,6 +1030,7 @@ Stores, markets, warehouses, regions
 - [Stores](Stores.md) — Introduction to stores in Omnium
 - [API Reference](Stores/store-api.md) — Learn all you need to know about the store API
 - [Configuration](Stores/store-config.md) — Learn how to configure store settings, store groups, store roles, and default properties in Omnium. This guide covers all store-related configuration options for administrators and developers.
+- [Store Sales Budget](Stores/store-sales-budget.md) — How Omnium stores a daily sales budget per store and compares it with sales from the analytics index, and what controls access to it
 - [Stores, Markets & Warehouses](Stores/stores-markets-warehouses.md) — How Omnium's location model works — the unified store entity, markets as regional context, warehouses as inventory locations, and how they all connect.
 
 ## Tutorials
@@ -1010,6 +1050,12 @@ Step-by-step guides (ERP, POS, omnichannel e-com integration)
 ## Notifications — Email & SMS
 
 Email, SMS, notification templates
+
+### configuration
+
+- [Conditional Text in Notifications](configuration/notification-conditional-text.md) — Show or hide parts of an order email or SMS template based on an order property or on the order lines in the shipment.
+- [Notification Templates](configuration/notification-templates.md) — How to write email and SMS templates for notifications - template kinds, merge tags, repeaters, conditional blocks, JSON for structured data, and the preview.
+- [Notification Templates for Orders with Several Shipments](configuration/notification-templates-several-shipments.md) — How tags, repeaters and conditional blocks behave in an email template when the order has more than one shipment, with examples.
 
 ### configuration/scheduled-tasks
 

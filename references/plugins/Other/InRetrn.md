@@ -51,6 +51,15 @@ The username and token are combined and sent base64-encoded in the `Authorizatio
 | Property | Type | Description |
 | --- | --- | --- |
 | `InretrnUseShippingAddress` | bool | Send the shipment address as the buyer address instead of the billing address. Off by default, in which case the billing address is used and the shipment address is the fallback. |
+| `InretrnSendShipDate` | bool | Send `ShipDate` on the sales order. See [Ship date](InRetrn.md#ship-date). Off by default, in which case no ship date is sent. |
+| `InretrnWeightPropertyKey` | string | Product property to read the weight from when the product has no weight. See [Weight and dimensions from product properties](InRetrn.md#weight-and-dimensions-from-product-properties). |
+| `InretrnWeightDivisor` | decimal | Divides the weight read from `InretrnWeightPropertyKey`, for example `1000` to turn grams into kilograms. Default `1`. |
+| `InretrnLengthPropertyKey` / `InretrnHeightPropertyKey` / `InretrnWidthPropertyKey` | string | Product properties to read the dimensions from when the package and the product colli have none. |
+| `InretrnReturnNotAllowedPropertyKey` | string | Product property that blocks returns of a product, for example made-to-measure items. When the property is true, the order line is sent with `ReturnAllowed` set to `false`. The variant's value is used when the variant has the property, otherwise the parent product's. `LineType` and `ClaimAllowed` do not change. |
+| `InretrnFreightItemNo` | string | `ItemNo` on the freight lines. Default `Freight`. |
+| `InretrnFreightDescriptionFromShippingLabel` | bool | Send the shipping label as `ItemDescription1` on the freight lines, falling back to the shipping method name. Off by default, in which case `shipment:` followed by the shipping label is sent. |
+
+To send the sales order again after a credit, add `ICreditPaymentExporter` to the **Implementations** of the connector. See [Sending the order again](InRetrn.md#sending-the-order-again). Only connectors defined at tenant level are used for this, not connectors set on a market.
 
 ### Connector selection per market
 
@@ -81,6 +90,20 @@ The order must have an order number. Orders without one are rejected.
 
 The same order is not exported twice within 10 seconds. If two status updates arrive back to back — for example from an ERP pushing two updates at once — the second export is skipped and logged rather than sent.
 
+### Sending the order again
+
+InRetrn updates a sales order when it receives the same order number again. Omnium sends the sales order again in these cases:
+
+*   After a credit in the order view, either a single payment credit or an order line credit.
+*   After a return is exported to InRetrn, so a credit from the return is included.
+*   For the original order, when a replacement order is exported.
+
+Only orders sent by the Export Order step are sent again. Such an order gets the external id `InretrnSalesOrderId`, which holds the order number. Orders sent earlier, or by the bulk export, do not have the external id and are not sent again.
+
+A failed second send is logged. It does not fail the credit, the return export or the export of the replacement order.
+
+In the return workflow, place the InRetrn export step after the credit step, so a freight credit from the return is included. In the workflow of a replacement order, place the InRetrn export step after the payment transfer step (`TransferReplacementOrderPayment`). Otherwise the original order is sent with the full freight.
+
 ### Endpoint
 
 | Method | Endpoint | Description |
@@ -97,6 +120,13 @@ The same order is not exported twice within 10 seconds. If two status updates ar
 | `TransportService` | Shipping method name of the first shipment. Overridden by the order property `InretrnOrderPropTransportService` |
 | `TrackingNo` | Comma-separated list of the distinct tracking numbers on the order's shipments and shipment packages |
 | `ExternalSellerReference` | See [External seller reference](InRetrn.md#external-seller-reference) |
+| `ShipDate` | Sent only when `InretrnSendShipDate` is enabled. See [Ship date](InRetrn.md#ship-date) |
+
+### Ship date
+
+InRetrn counts the return deadline from `ShipDate`. Omnium has no shipped timestamp on the order, so the ship date is the time of the first export. Enable `InretrnSendShipDate` only when the export step runs at the status where the order is shipped. An export at an earlier status sends a ship date that is too early.
+
+The date is stored on the order in the order property `InretrnShipDate`, so a later export of the same order sends the same date. The order number is stored with it in `InretrnShipDateOrderNumber`. A replacement order copies the properties of the original order, and the stored date is only used for the order number it was set for, so a replacement order gets a ship date of its own.
 
 ### Buyer
 
@@ -106,7 +136,7 @@ The same order is not exported twice within 10 seconds. If two status updates ar
 | `Name` | Customer name |
 | `Email` | Customer email |
 | `MobilePhone` | Customer phone, truncated to 15 characters |
-| `Region` | Region name and region code of the source address |
+| `Region` | Region name and region code of the source address. Not sent when both are empty |
 | `Address.AddressLine1` / `AddressLine2` | Address lines |
 | `Address.PostalCode` / `City` / `Region` | Postal code, city, region |
 | `Address.Country` | ISO 3166-1 alpha-2 country code. See [Country resolution](InRetrn.md#country-resolution) |
@@ -115,13 +145,20 @@ The source address is the billing address, or the shipment address when `Inretrn
 
 ### Payments
 
-One entry per payment on the order.
+One entry per payment transaction on the order. The order keeps a payment row for each step of a transaction, so an authorization and its captures share a transaction id. They are sent as one payment:
+
+*   When the transaction has captures, the amount is the sum of the captures. A transaction can have one partial capture for each shipment.
+*   When the transaction has no capture yet, the amount is the authorized amount.
+*   Failed rows, credits, voids, settlement refunds and released authorizations are not sent.
+*   A payment row without a transaction id is sent as a payment of its own.
 
 | InRetrn field | Omnium source |
 | --- | --- |
-| `Amount` | Payment amount |
+| `Amount` | Captured amount, or authorized amount when the transaction has no capture |
 | `PaymentGatewayReference` | Payment transaction id |
 | `PaymentGatewayType` | Payment method name |
+
+An order exported before the payment is captured is sent with the authorized amount. Place the InRetrn export step after the capture step in the workflow so InRetrn gets the captured amount.
 
 ### Order lines
 
@@ -135,17 +172,18 @@ Each order line is looked up as a product before it is mapped. The line's code i
 | `ItemVariantDescription` | Variant name, truncated to 125 characters |
 | `ItemEan` | Variant EAN, first GTIN, or SKU id; then the parent's EAN or SKU id; then the order line's EAN or code |
 | `LineNumber` | Line item id |
+| `ProductOrderLineId` | Same as `LineNumber` |
 | `OrderedQuantity` | Quantity minus canceled quantity |
 | `ShippedQuantity` | Delivered quantity |
-| `UnitNetPrice` | Extended price excluding tax, divided by quantity |
-| `UnitGrossPrice` | Extended price, divided by quantity |
+| `UnitNetPrice` | Extended price excluding tax, divided by quantity. On a credited line it follows the same ratio as `UnitGrossPrice`, so `VatPercent` stays the same |
+| `UnitGrossPrice` | Extended price, divided by quantity. On a credited line it is what each kept unit is still worth: the line value minus the credits, spread over the units that are not canceled, returned or replaced, and never above the unit price |
 | `UnitInPrice` | Line cost |
 | `VatPercent` | Tax rate |
 | `UnitOfMeasure` | Selected unit, or `stk` when the line has none |
 | `LineType` | `1` for product lines. `2` for freight lines and for lines whose product carries a return or claim flag |
 | `ItemImageUrl` | Line image URL |
-| `UnitHeight` / `UnitWidth` / `UnitLength` | Dimensions of the shipment package the line belongs to, otherwise the product's first colli |
-| `UnitNetWeight` | Product weight |
+| `UnitHeight` / `UnitWidth` / `UnitLength` | Dimensions of the shipment package the line belongs to, otherwise the product's first colli, otherwise the product properties set in the connector |
+| `UnitNetWeight` | Product weight, otherwise the product property set in `InretrnWeightPropertyKey` |
 | `ItemHarmonizationCode` | Product customs code |
 | `ItemCountryOfOrigin` | Product country of origin, resolved to an ISO 3166-1 alpha-2 code |
 | `ItemSeasonCode` | Product season. On variant lines this currently carries the product brand |
@@ -155,6 +193,15 @@ Each order line is looked up as a product before it is mapped. The line's code i
 | `ModeOfTransport` | Shipping method name of the shipment the line belongs to. Overridden by the order property `InretrnModeOfTransportation` |
 | `TrackingNo` | Tracking number of the shipment the line belongs to |
 | `ReturnAllowed` / `ClaimAllowed` | Set from the product properties `InretrnReturnAllowed` and `InretrnClaimAllowed` |
+| `ReturnAllowed` | Also `false` when the product property set in `InretrnReturnNotAllowedPropertyKey` is true, or when the line has replaced units |
+
+### Weight and dimensions from product properties
+
+Some product catalogs keep weight and dimensions in product properties instead of the standard product fields. Set the property names in the connector properties `InretrnWeightPropertyKey`, `InretrnLengthPropertyKey`, `InretrnHeightPropertyKey` and `InretrnWidthPropertyKey`.
+
+*   A property is read only when the standard value is missing or `0`. The variant's property is read first, then the parent product's.
+*   Both `.` and `,` are accepted as the decimal separator. Dimensions are rounded to whole numbers.
+*   When a property is set in the connector and the product has no value, the field is sent empty instead of `0`. Without the connector property, a missing dimension is sent as `0`.
 
 ### Freight lines
 
@@ -162,12 +209,15 @@ One additional order line is appended per shipment on the order:
 
 | InRetrn field | Value |
 | --- | --- |
-| `ItemNo` | `Freight` |
-| `LineNumber` | Shipment id |
+| `ItemNo` | `Freight`, or the value of `InretrnFreightItemNo` |
+| `LineNumber` | `Freight-{shipmentId}`, so it never matches the line item id of a product line |
+| `ProductOrderLineId` | Same as `LineNumber` |
 | `LineType` | `2` |
-| `ItemDescription1` | `shipment:` followed by the shipping label |
-| `UnitGrossPrice` | Shipping subtotal |
-| `UnitNetPrice` | Shipping subtotal excluding tax |
+| `ItemDescription1` | `shipment:` followed by the shipping label. With `InretrnFreightDescriptionFromShippingLabel`, the shipping label, or the shipping method name when the shipment has no label |
+| `UnitGrossPrice` | Shipping total after discount, minus the freight credit. Never below `0` |
+| `UnitNetPrice` | Shipping subtotal excluding tax, scaled by the same ratio as `UnitGrossPrice` |
+| `VatPercent` | Shipment tax rate. When the shipment has no tax rate, calculated from the shipping subtotal with and without tax. A freight credit does not change it |
+| `UnitHeight` / `UnitWidth` / `UnitLength` | `0`, or empty when the dimension property is set in the connector |
 | `OrderedQuantity` | `1` |
 | `ShippedQuantity` | `1` when the shipment is shipped, otherwise `0` |
 
@@ -244,6 +294,7 @@ These are the standard Returns API endpoints — no InRetrn-specific endpoints a
 | --- | --- | --- |
 | `InretrnReturnAllowed` | bool | Sets `ReturnAllowed` on the exported order line |
 | `InretrnClaimAllowed` | bool | Sets `ClaimAllowed` on the exported order line |
+| The property named in `InretrnReturnNotAllowedPropertyKey` | bool | When true, sets `ReturnAllowed` to `false` on the exported order line. `LineType` does not change |
 
 Setting either property also changes the line's `LineType` to `2`. Use them on products that should not follow the standard return rules, such as fees and gift cards.
 
@@ -260,6 +311,8 @@ Setting either property also changes the line's `LineType` to `2`. Use them on p
 | --- | --- |
 | `InretrnModeOfTransportation` | Overrides `ModeOfTransport` on every order line |
 | `InretrnOrderPropTransportService` | Overrides `TransportService` on the sales order |
+| `InretrnShipDate` | Set by Omnium on the first export when `InretrnSendShipDate` is enabled. See [Ship date](InRetrn.md#ship-date) |
+| `InretrnShipDateOrderNumber` | Set by Omnium together with `InretrnShipDate`. Holds the order number the ship date belongs to |
 
 ### Return properties
 

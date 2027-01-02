@@ -52,12 +52,21 @@ The **External URL** supports placeholders that Omnium replaces before loading t
 | `{{tenantId}}` | The tenant identifier |
 | `{{language}}` | The current UI language code |
 | `{{selectedStoreIds}}` | The currently selected store IDs, comma-separated |
+| `{{query.<name>}}` | The value of the query parameter `<name>` on the Omnium path of the page, comma-separated when it occurs more than once |
 
-Values substituted from `{{user.*}}` are URL-encoded. An unknown placeholder resolves to an empty string rather than failing.
+Values substituted from `{{user.*}}` and `{{query.*}}` are URL-encoded. An unknown placeholder resolves to an empty string rather than failing.
 
 ```
 https://app.example.com/omnium?tenant={{tenantId}}&lang={{language}}&user={{user.email}}
 ```
+
+Use `{{query.<name>}}` to open the same custom page with different context, for example from links in a dashboard widget. With the **Path** `/todo-orders` and the **External URL** below, a link to `/todo-orders?store=S004` loads `https://app.example.com/todo?store=S004`. A link to `/todo-orders` without the parameter loads `https://app.example.com/todo?store=`.
+
+```
+https://app.example.com/todo?store={{query.store}}
+```
+
+Anyone can put a query parameter in a link to Omnium, so treat its value as user input in your application. Omnium encodes it in every part of the URL, so it cannot change the host or add parameters, and it replaces a value of `.` or `..` with an empty value.
 
 Never place an API key, token, or other secret in the URL. The URL is stored in tenant settings that every signed-in Omnium user can read, and it is exposed in browser history, the `Referer` header, and your own server logs.
 
@@ -140,6 +149,12 @@ Areas rendered inline or in a sidebar send the object under `dataObject` and no 
 | An extension shown through a [custom view](gui-extensions.md#showing-an-extension-through-a-custom-view) | `objectId`, `className`, `dataObject` (product, cart, order line or project) |
 
 Omnium sends no message at all when there is no object in context. This applies to the context menu areas on list pages (`orders`, `carts`, `products`, `stores`, `privateCustomers`, `businessCustomers`, `priceLists`), to `businessCustomersButtonRow`, and to the dashboard GUI extension gadget. An extension in one of those areas has to take everything it needs from the URL.
+
+* * *
+
+## The In-Store app
+
+The Omnium In-Store app embeds a web page in a web view instead of an iframe, as a tile, an inline panel or a page in the app's menu. It supports the `{{...}}` placeholders of the Omnium UI, except custom user properties, gives the page a context object in place of a `postMessage`, and lets the page send actions back to the app. See [Web Pages in the In-Store App](in-store-web-pages.md).
 
 * * *
 
@@ -240,6 +255,7 @@ When your application needs data from Omnium, call the API from its **backend** 
 | Topic | Link |
 | --- | --- |
 | GUI extensions and extension areas | [GUI Extensions](gui-extensions.md) |
+| Web pages in the In-Store app | [Web Pages in the In-Store App](in-store-web-pages.md) |
 | API authentication and credentials | [API Security](../Security/api-security.md) |
 | Users, roles, and identity providers | [Authentication and Roles](../Security/authentication-roles.md) |
 | Getting started with the API | [Preparing for integration](../GettingStartedWithAPI/getStarted.md) |

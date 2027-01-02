@@ -28,7 +28,7 @@ A cart in Omnium represents a shopping session that can be converted into an ord
         │  1. AddItemToCart         │                           │
         │  2. GetShippingOptions    │  ┌─────────────────────┐  │
         │  3. AddShipments          │  │ Automatic:          │  │
-        │  4. AddPayments           │  │ • Price calculation │  │
+        │  4. AddPayments           │  │ • Line item prices  │  │
         │  5. CreateOrderFromCart   │  │ • Promotions        │  │
         │                           │  │ • Tax calculation   │  │
         └───────────────────────────┘  │ • Inventory check   │  │
@@ -289,6 +289,8 @@ Add the customer's selected shipping method to the cart.
 
 **Endpoint:** `PUT /api/Cart/{cartId}/AddShipments`
 
+Omnium stores the shipments as you send them, and does not look up the price of the shipping method. Set `shippingSubTotal` to the `shippingSubTotal` that `GetShippingOptions` returned for the selected method. A shipment without `shippingSubTotal` costs 0.
+
 **Standard home delivery:**
 
 ```json
@@ -296,7 +298,8 @@ Add the customer's selected shipping method to the cart.
   {
     "shipmentId": "1",
     "shippingMethodName": "Bring_SERVICEPAKKE",
-    "warehouseCode": "WebShop"
+    "warehouseCode": "WebShop",
+    "shippingSubTotal": 79.00
   }
 ]
 ```
@@ -309,7 +312,8 @@ Add the customer's selected shipping method to the cart.
     "shipmentId": "1",
     "shippingMethodName": "ClickAndCollect",
     "warehouseCode": "WebShop",
-    "pickUpWarehouseCode": "STORE-OSLO-01"
+    "pickUpWarehouseCode": "STORE-OSLO-01",
+    "shippingSubTotal": 0.00
   }
 ]
 ```
@@ -320,6 +324,9 @@ Add the customer's selected shipping method to the cart.
 | shippingMethodName | string | Yes | Must match a configured shipping method |
 | warehouseCode | string | Yes | Store ID that will fulfill the order |
 | pickUpWarehouseCode | string | No | Store ID for pickup (click & collect only) |
+| shippingSubTotal | decimal | No | Shipping price before discounts, from `GetShippingOptions`. Defaults to 0 |
+
+Send `shippingSubTotal`, not `discountedPrice`. Omnium applies shipping promotions to the shipment itself, so the discount is added or removed when the cart changes. Omnium does not check the price against the shipping method, and does not change it when the order is created, so set it in your backend from `GetShippingOptions`. `AddShipments` replaces the shipments on the cart: when the customer chooses another method, send the new shipment with its own `shippingSubTotal`.
 
 #### Get payment options
 
@@ -594,7 +601,8 @@ POST /api/Cart/C123456/Checkout
         {
           "shipmentId": "1",
           "shippingMethodName": "Bring_SERVICEPAKKE",
-          "warehouseCode": "central-warehouse-oslo-01"
+          "warehouseCode": "central-warehouse-oslo-01",
+          "shippingSubTotal": 79.00
         }
       ]
     }
@@ -701,6 +709,107 @@ Create or update a cart with a complete cart object. Use this when your system a
   }
 }
 ```
+
+### Patch cart
+
+Update specific fields on a cart. Only the properties you include in the request body are updated, and the cart is recalculated when the patch changes it.
+
+**Endpoint:** `PATCH /api/Cart/{cartId}/PatchCart`
+
+```json
+{
+  "requestedDeliveryDate": "2026-11-20T00:00:00Z",
+  "customerReference": "PO-12345"
+}
+```
+
+A `null` date means "no change". To clear `followUpDate`, `customerPickupDeadline`, `storePickDate`, or `requestedDeliveryDate`, add the property name to `forceUpdate` and send the property as `null`:
+
+```json
+{
+  "requestedDeliveryDate": null,
+  "forceUpdate": ["RequestedDeliveryDate"]
+}
+```
+
+The request body is the same as for orders. See [Clear a date with forceUpdate](../Order/api-reference.md#clear-a-date-with-forceupdate) for details.
+
+### Add comment
+
+Add a comment to a cart. You can attach files, and send the comment to the customer by email, SMS or both.
+
+**Endpoint:** `POST /api/Cart/AddComment`
+
+**Authorization:** Cart Admin
+
+```json
+{
+  "cartId": "C123456",
+  "commentType": "Public",
+  "commentText": "Here is the offer we discussed.",
+  "sendEmail": true,
+  "emailSubject": "Your offer",
+  "attachments": [
+    {
+      "externalUrl": "https://files.example.com/offers/12345.pdf",
+      "fileName": "offer-12345.pdf"
+    }
+  ]
+}
+```
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `cartId` | string | Yes | The cart to add the comment to |
+| `commentText` | string | Yes | The comment content |
+| `commentType` | enum | No | `Public` (default) or `Internal`. Internal comments are for staff only |
+| `createdBy` | string | No | Comment author. Defaults to the API user's username |
+| `tags` | list | No | Tags for categorizing and filtering comments |
+| `attachments` | list | No | Files to attach. See [Attach files from a URL](cart-api.md#attach-files-from-a-url) |
+| `marketId` | string | No | Market ID. Falls back to the cart's market |
+| `sendEmail` | bool | No | Send the comment by email |
+| `emailSubject` | string | No | Email subject line |
+| `emailTo` | string | No | Recipient email. For public comments, falls back to the cart's customer email |
+| `emailCc` | string | No | CC recipients (semicolon separated) |
+| `emailBcc` | string | No | BCC recipients (semicolon separated) |
+| `emailFrom` | string | No | Sender email. Falls back to the store's default |
+| `senderName` | string | No | Display name for the email and SMS sender. Falls back to the store's default |
+| `sendSms` | bool | No | Send the comment by SMS |
+| `smsPhoneNumber` | string | No | SMS recipient. Falls back to the cart's customer phone |
+
+**Response:** `200 OK` without a body. The endpoint returns `400` when the request is not valid or an attachment cannot be copied, `404` when the cart does not exist, and `409` when the cart was just checked out and is now an order.
+
+#### Attach files from a URL
+
+Give each item in `attachments` an `externalUrl`, and optionally a `fileName`. Omnium copies the file into its own storage, saves it on the comment and includes it in the email. Attachments are not sent by SMS.
+
+*   The URL must use `http` or `https` on the standard port, and the host must have a public address.
+*   Omnium downloads the file without credentials, so the URL must be readable without a login.
+*   If you leave out `fileName`, Omnium uses the file name in the URL. Include the file extension, because it sets the content type of the file.
+*   If a file cannot be copied, the comment is not added and no notification is sent.
+
+### Add comment with uploaded files
+
+Send the file content in the request when the files are not available on a public URL.
+
+**Endpoint:** `POST /api/Cart/AddCommentWithFiles`
+
+**Authorization:** Cart Admin
+
+The request is `multipart/form-data`. Send the same properties as for [Add comment](cart-api.md#add-comment) as form fields, and add one `files` part for each file.
+
+```
+curl -X POST "https://<tenantId>.api.omnium.no/api/Cart/AddCommentWithFiles" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -F "cartId=C123456" \
+  -F "commentText=Here is the offer we discussed." \
+  -F "sendEmail=true" \
+  -F "emailSubject=Your offer" \
+  -F "files=@offer-12345.pdf" \
+  -F "files=@photo.jpg"
+```
+
+The responses are the same as for [Add comment](cart-api.md#add-comment). An empty file returns `400`, and the comment is not added.
 
 ### Recalculate prices
 
@@ -941,11 +1050,18 @@ public class OmniumCartService
     /// Called when customer selects a shipping method
     /// </summary>
     public async Task<OmniumCart> SelectShippingAsync(
-        string cartId, string shippingMethodName, string warehouseCode)
+        string cartId, OmniumShippingOption shippingOption, string warehouseCode)
     {
+        // Omnium does not look up the price of the method, so send the price GetShippingOptions returned
         var shipments = new[]
         {
-            new { shipmentId = "1", shippingMethodName, warehouseCode }
+            new
+            {
+                shipmentId = "1",
+                shippingMethodName = shippingOption.ShippingMethodName,
+                warehouseCode,
+                shippingSubTotal = shippingOption.ShippingSubTotal
+            }
         };
         var response = await _httpClient.PutAsJsonAsync(
             $"{BaseUrl}/{cartId}/AddShipments", shipments);
@@ -1039,7 +1155,8 @@ cart = await cartService.ApplyCouponAsync(cartId, "WELCOME10");
 var shippingOptions = await cartService.GetShippingOptionsAsync(cartId, "0275");
 
 // Customer selects shipping method
-cart = await cartService.SelectShippingAsync(cartId, "Bring_SERVICEPAKKE", "WebShop");
+var selectedOption = shippingOptions.First(x => x.ShippingMethodName == "Bring_SERVICEPAKKE");
+cart = await cartService.SelectShippingAsync(cartId, selectedOption, "WebShop");
 
 // Customer logs in (optional - can also be guest checkout)
 cart = await cartService.SetCustomerAsync(cartId, "CUST-001");

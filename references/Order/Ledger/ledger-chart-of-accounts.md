@@ -37,6 +37,7 @@ The **discriminator** is what distinguishes two entries that share the same cate
 *   For **`PaymentMethod`** and **`RefundPaymentMethod`**, the discriminator is the **payment method name** — the name configured on the payment method for web orders (for example `klarna_kco`), or the payment method recorded by the register for POS. Matching is case-sensitive. To book one payment type of a method on its own account, write the method name, a vertical bar and the type: `Nets|Visa` — see [Accounts per payment type](ledger-chart-of-accounts.md#accounts-per-payment-type).
 *   For **`GiftCardLiability`**, the discriminator is `GiftCard`.
 *   For **`DepositLiability`**, use `Deposit`, or leave it blank.
+*   For **`CashReason`**, the discriminator is the **ID of the cash reason code**, as set under **Settings → In-Store App → Cash in and cash out**. Matching is case-sensitive.
 
 Discriminators are compared as exact text, so `25`, `0,25`, and `0.10` never match a rate. An entry with **no discriminator** acts as the catch-all for its category.
 
@@ -75,6 +76,7 @@ A chart without type entries books exactly as before, so adding the first one is
 | `InternalTransferIn` / `InternalTransferOut` | The cost of goods is moved between stores of the same store group on a cross-store return | Blank |
 | `Rounding` | Rounding differences in the **Export bookkeeping file** under **Reports → Payments** and in **Payment Ledger** [custom reports](../../configuration/custom-reports.md). Not used by postings. | Blank |
 | `CashInTransit` | Cash is registered from a store's safe to the bank in the In-Store app ([safe withdrawals](ledger-postings.md#safe-withdrawals)) | Blank |
+| `CashReason` | A cash in or cash out in the In-Store app has a cash reason code, in the Z-report posting ([cash in and cash out with a reason code](ledger-postings.md#cash-in-and-cash-out-with-a-reason-code)) | Cash reason code ID, or blank for all codes |
 | `PaymentProviderFee`, `Discount`, `CashFloat`, `Tip`, `Other` | Not booked today. Discounts are already netted into the sales amounts. | — |
 
 ## How an account is resolved
@@ -84,7 +86,7 @@ When Omnium needs an account for a line, it filters the chart to **active entrie
 1.  **Tax-group match** — an entry whose **tax group code** matches the line's tax group, preferring one that also matches the posting currency. This wins over rate-based matching. Only applies when the line has a tax group.
 2.  **Exact discriminator + currency** — entry matching both the discriminator and the posting currency.
 3.  **Discriminator only** — entry matching the discriminator with no currency restriction.
-4.  **Category catch-all** — the first entry for that category with no discriminator and no currency.
+4.  **Category catch-all** — the first entry for that category with no discriminator and no currency. For a line with a tax group, entries bound to another tax group are skipped, so a line never books to the account of another tax group.
 
 Within each step, the entry higher in the list wins. `Receivable` and `OverShort` are looked up separately: the first active entry of that category with no discriminator and either no currency or the posting currency.
 
@@ -96,7 +98,7 @@ If none of these match, the line is still written to the posting, with an empty 
 *   **Cost transfers** — when an `InternalTransferIn` or `InternalTransferOut` account is missing, the transfer lines are left out and the posting gets a warning.
 *   **Deposits** — a `DepositLiability` line without an account adds a warning to the posting.
 
-The country presets bind `Sales` and `OutputVat` entries to a tax group code and leave the discriminator blank, so those entries also act as **catch-alls** in step 4. POS postings match `Sales` and `OutputVat` by VAT rate only — a Z-report carries no tax group — so with an unmodified preset every POS sale books to the first `Sales` entry and all POS VAT to the first `OutputVat` entry, whatever the rate. If you sell at more than one VAT rate in the In-Store app, add a `Sales` and an `OutputVat` entry per rate with the rate as discriminator (`0.25`, `0.15`, …). Web orders keep resolving through the tax-group entries.
+The country presets bind `Sales` and `OutputVat` entries to a tax group code and leave the discriminator blank. A line with a tax group matches them in step 1, and a line whose tax group has no entry gets the catch-all of step 4 without a tax group code, or no account. A line without a tax group — when tax groups are off, for example — matches `Sales` and `OutputVat` by VAT rate only, so the preset entries act as **catch-alls** for it: every such sale books to the first `Sales` entry and all its VAT to the first `OutputVat` entry, whatever the rate. If you sell at more than one VAT rate without tax groups, add a `Sales` and an `OutputVat` entry per rate with the rate as discriminator (`0.25`, `0.15`, …).
 
 The **Over/short account number** set in [posting settings](ledger-config.md#posting-settings) overrides any `OverShort` entry in the chart.
 
@@ -110,6 +112,7 @@ The **Chart of accounts** card offers these actions:
 | **Insert accounts from → Insert Norwegian / Swedish / Danish account chart** | Appends the country preset. Entries whose category, discriminator, currency, and tax group already exist are skipped, and a summary shows how many were added and skipped. |
 | **Insert accounts from → Generate accounts from payment methods** | Adds a `PaymentMethod` and a `RefundPaymentMethod` entry for each configured payment method that does not have one, with the payment method name as discriminator and an empty account number for you to fill in. |
 | **Insert accounts from → Generate accounts for payment types** | Opens a dialog listing, per configured payment method, the [payment types](ledger-chart-of-accounts.md#accounts-per-payment-type) its POS and order payments carried in the last 90 days, with counts. For a card terminal it also lists the other known card schemes. Types that already have both entries are marked. **Other payment type** adds a type the list does not show. **Add accounts** adds a `PaymentMethod` and a `RefundPaymentMethod` entry (`Nets|Visa`) per selected type, with an empty account number. |
+| **Insert accounts from → Generate accounts for cash reason codes** | Shown when the tenant has cash reason codes. Adds a `CashReason` entry for each code, with the code's ID as discriminator, its text as name, and an empty account number. Codes that already have an entry are skipped. |
 | Delete icon | Removes the entry. |
 
 The presets follow common national charts (NS 4102, BAS, Standardkontoplan). Verify every account number against your own accounting system before going live.
